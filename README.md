@@ -86,7 +86,9 @@ frontend of comms:
 ``` r
 test_that("the echo target sends back what it receives", {
   kernel <- local_mock_kernel()
-  register_echo_target()   # the package's code
+  comm_register_target("echo", function(comm, message) {
+    comm$on_message(function(message) comm$send(message$content$data))
+  })
 
   comm <- kernel$frontend_open("echo")
   kernel$frontend_send(comm, list(hello = "world"))
@@ -98,6 +100,11 @@ test_that("the echo target sends back what it receives", {
 Data goes through JSON as in xeus-r, so `kernel$outputs()` and
 `kernel$sent()` are what a frontend receives. With fewer `capabilities`,
 the mock simulates an older or partial kernel, to test fallbacks.
+
+The mock exists for the duration of a test, so it does not see what a
+package does when it loads, such as registering comm targets in
+`.onLoad()`. Register them in a function that runs when they are needed,
+for example when a widget is first shown, and call it in the test.
 
 ## Compatibility with xeus-r
 

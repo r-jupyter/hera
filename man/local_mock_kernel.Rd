@@ -35,6 +35,11 @@ xeus-r, so a test sees what a frontend would receive.
 
 It does not run cells, capture plots, or check messages against
 Jupyter's schema.
+
+The mock exists for the duration of the test, so it does not see what a
+package does when it loads, such as registering comm targets in
+\code{.onLoad()}. Register them in a function that runs when they are needed,
+for example when a widget is first shown, and call it in the test.
 }
 \section{The mock}{
 
