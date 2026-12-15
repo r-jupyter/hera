@@ -47,9 +47,7 @@ xeusr_api_fn <- function(name) {
   if (is.function(fn)) fn else NULL
 }
 
-# The kernel's API version and capabilities, as a list with `version` and
-# `capabilities`, or NULL outside a kernel or with an API older than hera
-# supports.
+# Whether hera implements the kernel's API `version`.
 xeusr_api_supported <- function(version) {
   is.numeric(version) &&
     length(version) == 1L &&
@@ -57,6 +55,9 @@ xeusr_api_supported <- function(version) {
     version %in% xeusr_api_versions
 }
 
+# The kernel's API version and capabilities, as a list with `version` and
+# `capabilities`, or NULL outside a kernel or with an API version hera does
+# not implement.
 xeusr_api_info <- function() {
   version <- xeusr_api_fn("version")
   if (is.null(version)) {
