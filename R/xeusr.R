@@ -13,7 +13,7 @@
 #'
 #' @export
 is_xeusr <- function() {
-  xeusr_state() == "api"
+  !is.null(xeusr_api_fn("info"))
 }
 
 #' Capabilities of the xeus-r kernel
@@ -152,27 +152,6 @@ xeusr_api_fn <- function(name) {
   if (is.function(fn)) fn else NULL
 }
 
-# Whether R is embedded in a xeus-r kernel, from the kernel's native
-# routines. Kernels before the API (xeus-r 0.11 and earlier) have them too.
-xeusr_embedded <- function() {
-  embedding <- getLoadedDLLs()[["(embedding)"]]
-  !is.null(embedding) &&
-    "xeusr_kernel_info_request" %in%
-      names(getDLLRegisteredRoutines(embedding)$.Call)
-}
-
-# "api" in a kernel with the API, "old" in a xeus-r kernel without it, and
-# "none" outside a kernel.
-xeusr_state <- function() {
-  if (!is.null(xeusr_api_fn("info"))) {
-    "api"
-  } else if (xeusr_embedded()) {
-    "old"
-  } else {
-    "none"
-  }
-}
-
 # The kernel's description, from .xr.api.info(), or NULL outside a kernel.
 xeusr_kernel_info <- function() {
   info <- xeusr_api_fn("info")
@@ -193,26 +172,14 @@ xeusr_kernel_version <- function() {
 
 
 # The kernel's API function `name`, for a capability of the kernel. Signals
-# an error, naming the caller, outside a kernel, in a kernel without the
-# API, or when the kernel does not provide the capability.
+# an error, naming the caller, outside a kernel or when the kernel does not
+# provide the capability. Kernels before the API (xeus-r 0.11) never reach
+# this: they run cells through hera_call() (legacy.R).
 xeusr_api <- function(name, capability = name, call = caller_env()) {
-  state <- xeusr_state()
-
-  if (state == "none") {
+  if (!is_xeusr()) {
     cli::cli_abort(
       "Must be called in a xeus-r kernel.",
       class = "hera_xeusr_unavailable",
-      call = call
-    )
-  }
-
-  if (state == "old") {
-    cli::cli_abort(
-      c(
-        "This xeus-r kernel is too old for hera.",
-        i = "Update xeus-r to {xeusr_api_since} or later."
-      ),
-      class = "hera_xeusr_unsupported",
       call = call
     )
   }

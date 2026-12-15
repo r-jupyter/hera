@@ -22,15 +22,6 @@ test_that("calling the kernel outside a kernel is an error naming the caller", {
   expect_snapshot(f(), error = TRUE)
 })
 
-test_that("a xeus-r kernel without the API is too old", {
-  local_mocked_bindings(xeusr_embedded = function() TRUE)
-  f <- function() xeusr_api("echo")
-
-  expect_false(is_xeusr())
-  expect_error(f(), class = "hera_xeusr_unsupported")
-  expect_snapshot(f(), error = TRUE)
-})
-
 test_that("hera reads the elements of the kernel's info it knows", {
   local_xeusr(echo = function(x) x)
   info <- .xr.api.info

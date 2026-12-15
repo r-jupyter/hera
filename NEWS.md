@@ -7,11 +7,15 @@
   the API it attaches as `tools:xeus-r` (#1), so that hera and xeus-r are
   updated independently. Each function checks the capability it needs when
   it is called. Outside a kernel, its functions signal an error of class
-  `hera_xeusr_unavailable`; in a kernel that is too old or does not provide
-  a capability, of class `hera_xeusr_unsupported`, naming the xeus-r
-  release that provides it. `xeusr_capabilities()` lists them, and
+  `hera_xeusr_unavailable`; in a kernel that does not provide a capability,
+  of class `hera_xeusr_unsupported`, naming the xeus-r release that
+  provides it. `xeusr_capabilities()` lists them, and
   `xeusr_has_capability()` tests one. `is_xeusr()`
   is `TRUE` in kernels that provide the API, from xeus-r 0.12.0.
+* Kernels before xeus-r 0.12.0 run every cell through the hera package
+  they ship with. If this hera replaces it, those kernels keep running and
+  each cell is an error, `hera_xeusr_too_old`, that says how to recover,
+  instead of the kernel stopping on the first cell.
 * `mime_bundle()` and `mime_types()` represent R objects in notebooks, and
   packages register methods for their classes, listing hera in `Suggests`
   (#2). Objects are shown as text as the kernel shows them, or as `print()`

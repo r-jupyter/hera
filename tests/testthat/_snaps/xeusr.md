@@ -6,15 +6,6 @@
       Error in `f()`:
       ! Must be called in a xeus-r kernel.
 
-# a xeus-r kernel without the API is too old
-
-    Code
-      f()
-    Condition
-      Error in `f()`:
-      ! This xeus-r kernel is too old for hera.
-      i Update xeus-r to 0.12.0 or later.
-
 # an unknown kernel version is left out of errors
 
     Code

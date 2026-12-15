@@ -39,7 +39,10 @@ they need to run any cell. Do not install this hera into the R library of
 such a kernel: it would replace that package and break the kernel. To use
 both, install this hera into a separate library, for example with
 `pak::pak("tadascience/hera", lib = "~/R/hera")`, and use that library only
-with xeus-r 0.12.0 or later.
+with xeus-r 0.12.0 or later. If this hera does replace an older kernel's,
+the kernel keeps running and each cell is an error, of name
+`hera_xeusr_too_old`, that says how to recover: update xeus-r, or reinstall
+the version you use.
 
 ## Example
 
