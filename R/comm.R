@@ -5,13 +5,15 @@
 #' example with Jupyter widgets. The xeus-r kernel creates the comm and
 #' message objects, described below; hera forwards to it.
 #'
-#' * `register_comm_target()` calls `callback(comm, message)` when the
-#'   frontend opens a comm for `target_name`. `unregister_comm_target()`
+#' * `comm_register_target()` calls `callback(comm, message)` when the
+#'   frontend opens a comm for `target_name`. `comm_unregister_target()`
 #'   stops it.
-#' * `new_comm()` creates a comm for `target_name`, to open with `$open()`.
-#' * `get_comm_info()` lists the open comms, of one target or all of them.
-#' * `CommManager` is the kernel's comm manager, whose methods of the same
-#'   names these functions call. It is `NULL` outside a xeus-r kernel.
+#' * `comm_new()` creates a comm for `target_name`, to open with `$open()`.
+#' * `comm_info()` lists the open comms, of one target or all of them.
+#' * `CommManager` is the kernel's comm manager, whose methods these
+#'   functions call: `$register_comm_target()`, `$unregister_comm_target()`,
+#'   `$new_comm()` and `$get_comm_info()`. It is `NULL` outside a xeus-r
+#'   kernel.
 #'
 #' @section Comms:
 #' * `$id`, `$target_name`: the comm's id and target.
@@ -36,20 +38,20 @@
 #' @param description A description of the comm, shown when it is printed.
 #'
 #' @returns
-#' * `register_comm_target()`, `unregister_comm_target()`: `NULL`,
+#' * `comm_register_target()`, `comm_unregister_target()`: `NULL`,
 #'   invisibly.
-#' * `new_comm()`: a comm.
-#' * `get_comm_info()`: the open comms, as a list named by comm id.
+#' * `comm_new()`: a comm.
+#' * `comm_info()`: the open comms, as a list named by comm id.
 #'
 #' @examples
 #' if (is_xeusr()) {
-#'   register_comm_target("echo", function(comm, message) {
+#'   comm_register_target("echo", function(comm, message) {
 #'     comm$on_message(function(message) {
 #'       comm$send(message$content$data)
 #'     })
 #'   })
 #'
-#'   comm <- new_comm("echo")
+#'   comm <- comm_new("echo")
 #'   comm$open(data = list(hello = "world"))
 #' }
 #'
@@ -58,7 +60,7 @@ NULL
 
 #' @rdname comms
 #' @export
-register_comm_target <- function(
+comm_register_target <- function(
   target_name,
   callback = function(comm, message) {}
 ) {
@@ -68,20 +70,20 @@ register_comm_target <- function(
 
 #' @rdname comms
 #' @export
-unregister_comm_target <- function(target_name) {
+comm_unregister_target <- function(target_name) {
   comm_manager()$unregister_comm_target(target_name)
   invisible(NULL)
 }
 
 #' @rdname comms
 #' @export
-new_comm <- function(target_name, description = "") {
+comm_new <- function(target_name, description = "") {
   comm_manager()$new_comm(target_name, description)
 }
 
 #' @rdname comms
 #' @export
-get_comm_info <- function(target_name = NULL) {
+comm_info <- function(target_name = NULL) {
   comm_manager()$get_comm_info(target_name)
 }
 

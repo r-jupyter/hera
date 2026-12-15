@@ -1,8 +1,8 @@
 # comm functions are an error outside a kernel
 
     Code
-      new_comm("echo")
+      comm_new("echo")
     Condition
-      Error in `new_comm()`:
+      Error in `comm_new()`:
       ! Must be called in a xeus-r kernel.
 
