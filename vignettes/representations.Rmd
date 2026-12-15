@@ -14,7 +14,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 A console shows text. A notebook can show much more: HTML, images,
 LaTeX, or anything a JupyterLab extension knows how to draw. This article
 gives a small object a rich representation, in the way a package would.
-The object is a peacock, the bird of Hera.
+The object is a peacock, the bird of Hera: she put the hundred eyes of
+[Argus](https://en.wikipedia.org/wiki/Argus_Panoptes), her watchman, on
+its tail. Here, it gets an eye for each feather.
 
 ```{r setup}
 library(hera)
@@ -133,10 +135,11 @@ registerS3method("mime_bundle", "peacock", mime_bundle.peacock, asNamespace("her
 ```
 
 Now, in a notebook, the value of a cell that ends with `peacock()` is shown
-as the bird:
+as the bird. Here it is in JupyterLab, with the code of this article in an
+earlier cell:
 
-```{r, results = "asis", echo = FALSE}
-cat(mime_bundle(peacock())$data[["image/svg+xml"]])
+```{r, echo = FALSE, out.width = "565px", fig.alt = "A JupyterLab cell, peacock(), whose output is the peacock with its tail fanned out."}
+knitr::include_graphics("jupyterlab-peacock.png")
 ```
 
 The kernel sends both representations. The frontend shows the richest one
