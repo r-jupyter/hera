@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![R-CMD-check](https://github.com/tadascience/hera/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tadascience/hera/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/r-jupyter/hera/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/hera/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 hera is the R package for extending [xeus-r](https://github.com/jupyter-xeus/xeus-r),
@@ -31,14 +31,14 @@ GitHub:
 
 ``` r
 # install.packages("pak")
-pak::pak("tadascience/hera")
+pak::pak("r-jupyter/hera")
 ```
 
 Kernels before xeus-r 0.12.0 ship their own package named hera, which
 they need to run any cell. Do not install this hera into the R library of
 such a kernel: it would replace that package and break the kernel. To use
 both, install this hera into a separate library, for example with
-`pak::pak("tadascience/hera", lib = "~/R/hera")`, and use that library only
+`pak::pak("r-jupyter/hera", lib = "~/R/hera")`, and use that library only
 with xeus-r 0.12.0 or later. If this hera does replace an older kernel's,
 the kernel keeps running and each cell is an error, of name
 `hera_xeusr_too_old`, that says how to recover: update xeus-r, or reinstall

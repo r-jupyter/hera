@@ -11,18 +11,13 @@ Extension points for the 'xeus-r' 'Jupyter' kernel for R. Packages and notebooks
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/tadascience/hera}
-  \item Report bugs at \url{https://github.com/tadascience/hera/issues}
+  \item \url{https://github.com/r-jupyter/hera}
+  \item Report bugs at \url{https://github.com/r-jupyter/hera/issues}
 }
 
 }
 \author{
 \strong{Maintainer}: Romain François \email{romain@tada.science}
-
-Authors:
-\itemize{
-  \item Romain François \email{romain@tada.science}
-}
 
 Other contributors:
 \itemize{
