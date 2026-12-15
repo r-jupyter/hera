@@ -15,3 +15,8 @@
 * `display()` shows an object in the cell's output, and prints it outside a
   kernel. `display_data()` publishes representations; `clear_output()`
   clears the output, and does nothing outside a kernel.
+* `comm_register_target()`, `comm_unregister_target()`, `comm_new()` and
+  `comm_info()` work with comms, through the kernel's comm manager,
+  which is also `CommManager` (#3). The kernel creates the comm and message
+  objects; their interface is documented in `?comms`.
+* `cell_options()` sets options until the current notebook cell ends (#4).
