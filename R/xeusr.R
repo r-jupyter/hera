@@ -11,7 +11,7 @@
 #'
 #' @export
 is_xeusr <- function() {
-  !is.null(kernel_api_info())
+  !is.null(xeusr_api_info())
 }
 
 # The kernel's API ------------------------------------------------------------
@@ -25,20 +25,20 @@ is_xeusr <- function() {
 # changes, and the capabilities the kernel provides. A function checks the
 # capability it needs when it is called, never when hera is loaded.
 
-kernel_api_env_name <- "tools:xeus-r"
+xeusr_api_env_name <- "tools:xeus-r"
 
 # The oldest API version hera works with.
-kernel_api_version_min <- 1L
+xeusr_api_version_min <- 1L
 
 # The kernel's API function `name`, or NULL.
-kernel_api_fn <- function(name) {
-  if (!kernel_api_env_name %in% search()) {
+xeusr_api_fn <- function(name) {
+  if (!xeusr_api_env_name %in% search()) {
     return(NULL)
   }
 
   fn <- get0(
     paste0(".xr.api.", name),
-    envir = as.environment(kernel_api_env_name),
+    envir = as.environment(xeusr_api_env_name),
     inherits = FALSE
   )
 
@@ -48,14 +48,14 @@ kernel_api_fn <- function(name) {
 # The kernel's API version and capabilities, as a list with `version` and
 # `capabilities`, or NULL outside a kernel or with an API older than hera
 # supports.
-kernel_api_info <- function() {
-  version <- kernel_api_fn("version")
+xeusr_api_info <- function() {
+  version <- xeusr_api_fn("version")
   if (is.null(version)) {
     return(NULL)
   }
 
   info <- version()
-  if (!is.numeric(info$version) || info$version < kernel_api_version_min) {
+  if (!is.numeric(info$version) || info$version < xeusr_api_version_min) {
     return(NULL)
   }
 
@@ -64,24 +64,24 @@ kernel_api_info <- function() {
 }
 
 # Whether the kernel provides `capability`.
-kernel_has <- function(capability) {
-  info <- kernel_api_info()
+xeusr_has <- function(capability) {
+  info <- xeusr_api_info()
   !is.null(info) && capability %in% info$capabilities
 }
 
 # The kernel's API function `name`, for a capability of the kernel. Signals
 # an error, naming the caller, outside a kernel or when the kernel does not
 # provide the capability.
-kernel_api <- function(name, capability = name, call = caller_env()) {
-  info <- kernel_api_info()
+xeusr_api <- function(name, capability = name, call = caller_env()) {
+  info <- xeusr_api_info()
 
   if (is.null(info)) {
-    version <- kernel_api_fn("version")
+    version <- xeusr_api_fn("version")
 
     if (is.null(version)) {
       cli::cli_abort(
         "Must be called in a xeus-r kernel.",
-        class = "hera_kernel_unavailable",
+        class = "hera_xeusr_unavailable",
         call = call
       )
     }
@@ -91,12 +91,12 @@ kernel_api <- function(name, capability = name, call = caller_env()) {
         "This xeus-r kernel is older than hera supports.",
         i = "Update xeus-r."
       ),
-      class = "hera_kernel_unsupported",
+      class = "hera_xeusr_unsupported",
       call = call
     )
   }
 
-  fn <- kernel_api_fn(name)
+  fn <- xeusr_api_fn(name)
 
   if (!capability %in% info$capabilities || is.null(fn)) {
     cli::cli_abort(
@@ -104,7 +104,7 @@ kernel_api <- function(name, capability = name, call = caller_env()) {
         "This xeus-r kernel does not support {.val {capability}}.",
         i = "Update xeus-r."
       ),
-      class = "hera_kernel_unsupported",
+      class = "hera_xeusr_unsupported",
       call = call
     )
   }
