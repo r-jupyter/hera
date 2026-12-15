@@ -19,3 +19,4 @@
   `comm_info()` work with comms, through the kernel's comm manager,
   which is also `CommManager` (#3). The kernel creates the comm and message
   objects; their interface is documented in `?comms`.
+* `cell_options()` sets options until the current notebook cell ends (#4).
