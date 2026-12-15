@@ -86,7 +86,14 @@ capability, and the kernel keeps the old one for older versions of hera.
 
 `xeusr_capabilities()` lists the capabilities hera knows, the functions
 that use them, the first xeus-r release with each, and whether the current
-kernel provides them:
+kernel provides them. `xeusr_has_capability()` tests one, for code that
+adapts to the kernel:
+
+``` r
+if (xeusr_has_capability("comm")) {
+  comm_register_target("my_target", function(comm, message) {})
+}
+```
 
 | Capability | hera functions | First xeus-r release |
 | --- | --- | --- |

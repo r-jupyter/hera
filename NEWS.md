@@ -9,7 +9,8 @@
   it is called. Outside a kernel, its functions signal an error of class
   `hera_xeusr_unavailable`; in a kernel that is too old or does not provide
   a capability, of class `hera_xeusr_unsupported`, naming the xeus-r
-  release that provides it. `xeusr_capabilities()` lists them. `is_xeusr()`
+  release that provides it. `xeusr_capabilities()` lists them, and
+  `xeusr_has_capability()` tests one. `is_xeusr()`
   is `TRUE` in kernels that provide the API, from xeus-r 0.12.0.
 * `mime_bundle()` and `mime_types()` represent R objects in notebooks, and
   packages register methods for their classes, listing hera in `Suggests`

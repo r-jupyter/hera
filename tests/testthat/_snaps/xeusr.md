@@ -33,3 +33,11 @@
       ! This xeus-r kernel does not provide "display".
       i Update xeus-r to 0.12.0 or later.
 
+# xeusr_has_capability() takes one capability name
+
+    Code
+      xeusr_has_capability(c("a", "b"))
+    Condition
+      Error in `xeusr_has_capability()`:
+      ! `capability` must be a single string, not a character vector.
+

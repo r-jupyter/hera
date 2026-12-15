@@ -11,8 +11,8 @@ test_that("kernel API functions are found by name", {
   local_xeusr(echo = function(x) x)
 
   expect_identical(xeusr_api("echo")("hi"), "hi")
-  expect_true(xeusr_has("echo"))
-  expect_false(xeusr_has("comm"))
+  expect_true(xeusr_has_capability("echo"))
+  expect_false(xeusr_has_capability("comm"))
 })
 
 test_that("calling the kernel outside a kernel is an error naming the caller", {
@@ -91,4 +91,19 @@ test_that("xeusr_capabilities() shows the kernel's capabilities", {
   unknown <- caps[caps$capability == "future_thing", ]
   expect_true(is.na(unknown$xeusr))
   expect_true(is.na(unknown$functions))
+})
+
+test_that("xeusr_has_capability() tests one capability of the kernel", {
+  expect_false(xeusr_has_capability("comm"))
+
+  local_xeusr(capabilities = c("display", "comm"))
+  expect_true(xeusr_has_capability("comm"))
+  expect_false(xeusr_has_capability("cell_options"))
+  expect_false(xeusr_has_capability("unknown"))
+})
+
+test_that("xeusr_has_capability() takes one capability name", {
+  expect_snapshot(xeusr_has_capability(c("a", "b")), error = TRUE)
+  expect_error(xeusr_has_capability(NA_character_))
+  expect_error(xeusr_has_capability(""))
 })

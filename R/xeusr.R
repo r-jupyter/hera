@@ -29,8 +29,15 @@ is_xeusr <- function() {
 #' A capability never changes once released: a new contract is a new
 #' capability, and the kernel keeps the old one for older versions of hera.
 #'
-#' @returns A data frame with a row for each capability that hera knows or
-#'   that the kernel provides:
+#' * `xeusr_capabilities()` lists the capabilities hera knows, and those the
+#'   kernel provides.
+#' * `xeusr_has_capability()` tests whether the kernel provides one, for
+#'   code that adapts to the kernel. It is `FALSE` outside a kernel.
+#'
+#' @param capability The name of a capability, such as `"comm"`.
+#'
+#' @returns `xeusr_capabilities()`: a data frame with a row for each
+#'   capability that hera knows or that the kernel provides:
 #'   * `capability`: its name.
 #'   * `description`: what it provides.
 #'   * `functions`: hera's functions that use it, `NA` for a capability that
@@ -40,8 +47,14 @@ is_xeusr <- function() {
 #'   * `available`: whether the current kernel provides it, `FALSE`
 #'     outside a kernel.
 #'
+#'   `xeusr_has_capability()`: `TRUE` or `FALSE`.
+#'
 #' @examples
 #' xeusr_capabilities()
+#'
+#' if (xeusr_has_capability("comm")) {
+#'   comm_info()
+#' }
 #'
 #' @export
 xeusr_capabilities <- function() {
@@ -63,6 +76,18 @@ xeusr_capabilities <- function() {
 
   known$available <- known$capability %in% provided
   known
+}
+
+#' @rdname xeusr_capabilities
+#' @export
+xeusr_has_capability <- function(capability) {
+  if (!rlang::is_string(capability) || !nzchar(capability)) {
+    cli::cli_abort(
+      "{.arg capability} must be a single string, not {.obj_type_friendly {capability}}."
+    )
+  }
+
+  capability %in% xeusr_kernel_capabilities()
 }
 
 # The kernel's API ------------------------------------------------------------
@@ -157,10 +182,6 @@ xeusr_kernel_capabilities <- function() {
   if (is.character(capabilities)) capabilities else character()
 }
 
-# Whether the kernel provides `capability`.
-xeusr_has <- function(capability) {
-  capability %in% xeusr_kernel_capabilities()
-}
 
 # The kernel's API function `name`, for a capability of the kernel. Signals
 # an error, naming the caller, outside a kernel, in a kernel without the
@@ -189,7 +210,7 @@ xeusr_api <- function(name, capability = name, call = caller_env()) {
 
   fn <- xeusr_api_fn(name)
 
-  if (!xeusr_has(capability) || is.null(fn)) {
+  if (!xeusr_has_capability(capability) || is.null(fn)) {
     since <- xeusr_capability_table$xeusr[
       xeusr_capability_table$capability == capability
     ]

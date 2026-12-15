@@ -2,13 +2,19 @@
 % Please edit documentation in R/xeusr.R
 \name{xeusr_capabilities}
 \alias{xeusr_capabilities}
+\alias{xeusr_has_capability}
 \title{Capabilities of the xeus-r kernel}
 \usage{
 xeusr_capabilities()
+
+xeusr_has_capability(capability)
+}
+\arguments{
+\item{capability}{The name of a capability, such as \code{"comm"}.}
 }
 \value{
-A data frame with a row for each capability that hera knows or
-that the kernel provides:
+\code{xeusr_capabilities()}: a data frame with a row for each
+capability that hera knows or that the kernel provides:
 \itemize{
 \item \code{capability}: its name.
 \item \code{description}: what it provides.
@@ -19,6 +25,8 @@ capability that this version of hera does not know.
 \item \code{available}: whether the current kernel provides it, \code{FALSE}
 outside a kernel.
 }
+
+\code{xeusr_has_capability()}: \code{TRUE} or \code{FALSE}.
 }
 \description{
 hera calls the xeus-r kernel through capabilities, each a function of the
@@ -30,8 +38,18 @@ therefore be updated independently.
 
 A capability never changes once released: a new contract is a new
 capability, and the kernel keeps the old one for older versions of hera.
+\itemize{
+\item \code{xeusr_capabilities()} lists the capabilities hera knows, and those the
+kernel provides.
+\item \code{xeusr_has_capability()} tests whether the kernel provides one, for
+code that adapts to the kernel. It is \code{FALSE} outside a kernel.
+}
 }
 \examples{
 xeusr_capabilities()
+
+if (xeusr_has_capability("comm")) {
+  comm_info()
+}
 
 }
