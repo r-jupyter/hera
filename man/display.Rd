@@ -22,6 +22,16 @@ represented as are left out.}
 representations \code{\link[=mime_bundle]{mime_bundle()}} produces for it, as the kernel shows the
 value of a cell. Outside a xeus-r kernel, it prints the object.
 }
+\section{Outside a kernel}{
+
+\code{display()} and \code{clear_output()} are meant for Jupyter notebooks with the
+xeus-r kernel. Outside a kernel, they fall back to printing the object
+and to doing nothing, and say so once per session in interactive
+sessions. Set \code{options(hera.verbosity = "quiet")} to silence the message,
+or \code{"verbose"} to show it at every call, as \code{lifecycle_verbosity} does for
+deprecations.
+}
+
 \examples{
 display(head(mtcars))
 

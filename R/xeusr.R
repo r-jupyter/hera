@@ -111,3 +111,40 @@ xeusr_api <- function(name, capability = name, call = caller_env()) {
 
   fn
 }
+
+# Outside a kernel ------------------------------------------------------------
+#
+# Functions with a fallback outside a kernel, such as display(), say that
+# they are meant for a Jupyter notebook. As lifecycle does for deprecations,
+# the message is shown once per session, and only in interactive sessions,
+# so that scripts, documents and tests that share code with notebooks stay
+# quiet. The hera.verbosity option controls it, as lifecycle_verbosity does:
+# "default", "quiet" (never) or "verbose" (at every call).
+
+inform_outside_kernel <- function(fn, fallback) {
+  verbosity <- getOption("hera.verbosity", "default")
+  verbosity <- rlang::arg_match0(
+    verbosity,
+    c("default", "quiet", "verbose"),
+    arg_nm = "hera.verbosity"
+  )
+
+  if (verbosity == "quiet") {
+    return(invisible(FALSE))
+  }
+  if (verbosity == "default" && !rlang::is_interactive()) {
+    return(invisible(FALSE))
+  }
+
+  cli::cli_inform(
+    c(
+      "{.fn {fn}} is meant for a Jupyter notebook with the xeus-r kernel.",
+      i = "Outside a kernel, it {fallback}.",
+      i = "Set {.code options(hera.verbosity = \"quiet\")} to silence this message."
+    ),
+    class = "hera_outside_kernel",
+    .frequency = if (verbosity == "default") "once" else "always",
+    .frequency_id = paste0("hera_outside_kernel_", fn)
+  )
+  invisible(TRUE)
+}
