@@ -85,13 +85,13 @@ test_that("text/plain is what print() writes in a kernel without it", {
   expect_identical(mime_bundle(1:3)$data[["text/plain"]], "[1] 1 2 3")
 })
 
-test_that("htmlwidgets explain that jupyter.htmlwidgets is needed", {
-  widget <- structure(list(), class = "htmlwidget")
+test_that("htmlwidgets have the kernel's text, which names jupyter.htmlwidgets", {
+  local_mock_kernel()
+  widget <- structure(list(), class = c("leaflet", "htmlwidget"))
 
-  expect_match(
+  expect_identical(
     mime_bundle(widget)$data[["text/plain"]],
-    "jupyter.htmlwidgets",
-    fixed = TRUE
+    "HTML widget requires the jupyter.htmlwidgets package."
   )
 })
 
