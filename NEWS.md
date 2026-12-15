@@ -20,6 +20,9 @@
   packages register methods for their classes, listing hera in `Suggests`
   (#2). Objects are shown as text as the kernel shows them, or as `print()`
   writes them outside a kernel. htmltools tags are standalone HTML pages.
+  The article `vignette("representations")` walks through an example.
+* hera has a website, https://tada.science/hera, with its reference
+  grouped by topic (#13).
 * `display()` shows an object in the cell's output, and prints it outside a
   kernel. `display_data()` publishes representations; `clear_output()`
   clears the output, and does nothing outside a kernel.
