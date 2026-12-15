@@ -15,7 +15,7 @@ Description: Extension points for the 'xeus-r' 'Jupyter' kernel for R.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
-    R (>= 4.1.0)
+    R (>= 4.5.0)
 URL: https://github.com/tadascience/hera
 BugReports: https://github.com/tadascience/hera/issues
 Suggests:
