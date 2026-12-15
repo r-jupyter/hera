@@ -53,6 +53,37 @@ test_that("display() prints outside a kernel", {
   expect_identical(out, 1:3)
 })
 
+test_that("outside a kernel, a message says what the functions are for", {
+  withr::local_options(hera.verbosity = "verbose")
+
+  expect_snapshot({
+    display(1:3)
+    clear_output()
+  })
+})
+
+test_that("the message is quiet in non-interactive sessions", {
+  withr::local_options(rlang_interactive = FALSE)
+
+  expect_no_message(expect_output(display(1:3)))
+  expect_no_message(clear_output())
+})
+
+test_that("the message is shown once per session in interactive sessions", {
+  withr::local_options(rlang_interactive = TRUE)
+  rlang::reset_message_verbosity("hera_outside_kernel_display")
+
+  expect_message(expect_output(display(1:3)), class = "hera_outside_kernel")
+  expect_no_message(expect_output(display(1:3)))
+})
+
+test_that("hera.verbosity = \"quiet\" silences the message", {
+  withr::local_options(rlang_interactive = TRUE, hera.verbosity = "quiet")
+  rlang::reset_message_verbosity("hera_outside_kernel_clear_output")
+
+  expect_no_message(clear_output())
+})
+
 test_that("display_data() forwards to the kernel", {
   sent <- local_display_kernel()
 
