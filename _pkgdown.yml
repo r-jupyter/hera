@@ -2,6 +2,29 @@ url: https://r-jupyter.github.io/hera/
 
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    # The colours of the peacock in the logo: see pkgdown/extra.css.
+    primary: "#1b7a5e"
+    link-color: "#1b7a5e"
+    link-hover-color: "#0f5c4a"
+
+navbar:
+  structure:
+    left: [reference, articles, news]
+    right: [search, lightswitch, rjupyter, github]
+  components:
+    rjupyter:
+      text: r-jupyter
+      href: https://github.com/r-jupyter
+      aria-label: The r-jupyter organisation
+
+footer:
+  structure:
+    left: rjupyter
+    right: built_with
+  components:
+    rjupyter: "Part of [r-jupyter](https://github.com/r-jupyter): R as a first-class citizen in Jupyter."
 
 reference:
   - title: Representations
