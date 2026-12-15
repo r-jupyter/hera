@@ -4,7 +4,7 @@ local_display_kernel <- function(env = parent.frame()) {
   sent$displayed <- list()
   sent$cleared <- list()
 
-  local_kernel(
+  local_xeusr(
     display_data = function(data, metadata) {
       sent$displayed[[length(sent$displayed) + 1L]] <- list(
         data = data,
@@ -63,7 +63,7 @@ test_that("display_data() forwards to the kernel", {
 test_that("display_data() is an error outside a kernel", {
   expect_error(
     display_data(list("text/plain" = "hi")),
-    class = "hera_kernel_unavailable"
+    class = "hera_xeusr_unavailable"
   )
 })
 

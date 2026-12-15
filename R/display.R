@@ -58,7 +58,7 @@ display <- function(obj, ..., mimetypes = mime_types(obj)) {
 #'
 #' @export
 display_data <- function(data = NULL, metadata = NULL) {
-  kernel_api("display_data", "display")(data, metadata)
+  xeusr_api("display_data", "display")(data, metadata)
   invisible(NULL)
 }
 
@@ -69,6 +69,6 @@ clear_output <- function(wait = FALSE) {
     return(invisible(NULL))
   }
 
-  kernel_api("clear_output")(isTRUE(wait))
+  xeusr_api("clear_output")(isTRUE(wait))
   invisible(NULL)
 }
