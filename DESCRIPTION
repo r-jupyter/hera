@@ -20,8 +20,8 @@ Imports:
     cli,
     rlang,
     utils
-URL: https://github.com/tadascience/hera
-BugReports: https://github.com/tadascience/hera/issues
+URL: https://github.com/r-jupyter/hera
+BugReports: https://github.com/r-jupyter/hera/issues
 Suggests:
     base64enc,
     htmltools,
@@ -30,3 +30,4 @@ Suggests:
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0
+RoxygenNote: 7.3.3
