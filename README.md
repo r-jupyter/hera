@@ -74,14 +74,24 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 
 ## Compatibility with xeus-r
 
-hera calls the kernel through an API that xeus-r provides to R code. Its
-version changes only when the API changes in ways that break hera, and the
-kernel lists what it supports, so hera and xeus-r are released
-independently. hera uses only the API versions it implements. Outside a
-kernel, or in a kernel whose API version hera does not implement, older or
-newer, hera's functions fall back, or signal an error that says which to
-update.
+hera calls the kernel through capabilities that xeus-r provides to R code,
+each a function with a fixed contract. The kernel lists the capabilities it
+provides, and each of hera's functions checks the one it needs when it is
+called. A kernel without it makes that function fall back, or signal an
+error that says which xeus-r release provides it. hera and xeus-r are
+therefore updated independently.
 
-| hera | Kernel API | First xeus-r release with it |
+A capability never changes once released: a new contract is a new
+capability, and the kernel keeps the old one for older versions of hera.
+
+`xeusr_capabilities()` lists the capabilities hera knows, the functions
+that use them, the first xeus-r release with each, and whether the current
+kernel provides them:
+
+| Capability | hera functions | First xeus-r release |
 | --- | --- | --- |
-| 0.7.0 | 1 | 0.12.0 |
+| `display` | `display()`, `display_data()` | 0.12.0 |
+| `clear_output` | `clear_output()` | 0.12.0 |
+| `text_plain` | `mime_bundle()` | 0.12.0 |
+| `comm` | `comm_*()`, `CommManager` | 0.12.0 |
+| `cell_options` | `cell_options()` | 0.12.0 |

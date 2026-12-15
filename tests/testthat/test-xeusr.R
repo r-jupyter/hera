@@ -7,11 +7,6 @@ test_that("is_xeusr() is TRUE in a kernel that provides the API", {
   expect_true(is_xeusr())
 })
 
-test_that("is_xeusr() is FALSE with an API older than hera supports", {
-  local_xeusr(version = 0L)
-  expect_false(is_xeusr())
-})
-
 test_that("kernel API functions are found by name", {
   local_xeusr(echo = function(x) x)
 
@@ -27,30 +22,20 @@ test_that("calling the kernel outside a kernel is an error naming the caller", {
   expect_snapshot(f(), error = TRUE)
 })
 
-test_that("an old kernel API is an error suggesting to update xeus-r", {
-  local_xeusr(echo = function(x) x, version = 0L)
+test_that("a xeus-r kernel without the API is too old", {
+  local_mocked_bindings(xeusr_embedded = function() TRUE)
   f <- function() xeusr_api("echo")
 
+  expect_false(is_xeusr())
   expect_error(f(), class = "hera_xeusr_unsupported")
   expect_snapshot(f(), error = TRUE)
 })
 
-test_that("a newer kernel API is not used, even with familiar capabilities", {
+test_that("the kernel's API version does not decide what hera uses", {
   local_xeusr(echo = function(x) x, version = 2L)
-  f <- function() xeusr_api("echo")
 
-  expect_false(is_xeusr())
-  expect_false(xeusr_has("echo"))
-  expect_error(f(), class = "hera_xeusr_unsupported")
-  expect_snapshot(f(), error = TRUE)
-})
-
-test_that("a malformed kernel API version is not used", {
-  local_xeusr(echo = function(x) x, version = NA_integer_)
-  expect_false(is_xeusr())
-
-  local_xeusr(echo = function(x) x, version = c(1L, 2L))
-  expect_false(is_xeusr())
+  expect_true(is_xeusr())
+  expect_identical(xeusr_api("echo")("hi"), "hi")
 })
 
 test_that("a missing capability is an error", {
@@ -72,4 +57,38 @@ test_that("kernel API functions are looked up when called", {
 
   local_xeusr(echo = function(x) x)
   expect_true(is.function(xeusr_api_fn("echo")))
+})
+
+test_that("a missing known capability names the xeus-r release with it", {
+  local_xeusr(display_data = function(...) NULL, capabilities = character())
+  f <- function() xeusr_api("display_data", "display")
+
+  expect_snapshot(f(), error = TRUE)
+})
+
+test_that("xeusr_capabilities() lists what hera knows and the kernel has", {
+  caps <- xeusr_capabilities()
+
+  expect_named(
+    caps,
+    c("capability", "description", "functions", "xeusr", "available")
+  )
+  expect_setequal(
+    caps$capability,
+    c("display", "clear_output", "text_plain", "comm", "cell_options")
+  )
+  expect_false(any(caps$available))
+})
+
+test_that("xeusr_capabilities() shows the kernel's capabilities", {
+  local_xeusr(capabilities = c("display", "comm", "future_thing"))
+  caps <- xeusr_capabilities()
+
+  expect_identical(
+    caps$capability[caps$available],
+    c("display", "comm", "future_thing")
+  )
+  unknown <- caps[caps$capability == "future_thing", ]
+  expect_true(is.na(unknown$xeusr))
+  expect_true(is.na(unknown$functions))
 })
