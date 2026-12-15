@@ -28,3 +28,8 @@
   which is also `CommManager` (#3). The kernel creates the comm and message
   objects; their interface is documented in `?comms`.
 * `cell_options()` sets options until the current notebook cell ends (#4).
+* `local_mock_kernel()` is a mock xeus-r kernel for tests, so packages built
+  on hera test their notebook code with testthat (#16). It records display
+  data and what R sends through comms, as a frontend receives them, and the
+  test plays the frontend. Fewer capabilities simulate older or partial
+  kernels.
