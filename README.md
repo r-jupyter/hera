@@ -23,6 +23,7 @@ hera moved here from xeus-r, where it was the kernel's own R code
 - `comm_register_target()`, `comm_new()` and the other `comm_` functions:
   comms with the frontend, for example for widgets.
 - `cell_options()`: options for the current cell.
+- `local_mock_kernel()`: a mock kernel, to test notebook code.
 
 ## Installation
 
@@ -74,6 +75,36 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
   )
 }
 ```
+
+## Testing
+
+`local_mock_kernel()` makes hera's functions behave as in a xeus-r kernel
+for the rest of a test, so packages built on hera can test their notebook
+code with testthat. It records what R publishes, and the test plays the
+frontend of comms:
+
+``` r
+test_that("the echo target sends back what it receives", {
+  kernel <- local_mock_kernel()
+  comm_register_target("echo", function(comm, message) {
+    comm$on_message(function(message) comm$send(message$content$data))
+  })
+
+  comm <- kernel$frontend_open("echo")
+  kernel$frontend_send(comm, list(hello = "world"))
+
+  expect_equal(kernel$sent(comm)[[1]]$data, list(hello = "world"))
+})
+```
+
+Data goes through JSON as in xeus-r, so `kernel$outputs()` and
+`kernel$sent()` are what a frontend receives. With fewer `capabilities`,
+the mock simulates an older or partial kernel, to test fallbacks.
+
+The mock exists for the duration of a test, so it does not see what a
+package does when it loads, such as registering comm targets in
+`.onLoad()`. Register them in a function that runs when they are needed,
+for example when a widget is first shown, and call it in the test.
 
 ## Compatibility with xeus-r
 

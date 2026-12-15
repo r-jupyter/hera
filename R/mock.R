@@ -1,0 +1,386 @@
+#' A mock xeus-r kernel, for tests
+#'
+#' @description
+#' `local_mock_kernel()` makes hera's functions behave as in a xeus-r
+#' kernel, for the rest of the calling function, typically a test. It
+#' records what R publishes, and lets the test play the frontend of comms.
+#' Packages built on hera use it to test their notebook code with
+#' testthat, outside a kernel.
+#'
+#' The mock provides the capabilities of the kernel's API, which hera uses
+#' instead of the kernel's, even in a kernel. Data goes through JSON as in
+#' xeus-r, so a test sees what a frontend would receive.
+#'
+#' It does not run cells, capture plots, or check messages against
+#' Jupyter's schema.
+#'
+#' The mock exists for the duration of the test, so it does not see what a
+#' package does when it loads, such as registering comm targets in
+#' `.onLoad()`. Register them in a function that runs when they are needed,
+#' for example when a widget is first shown, and call it in the test.
+#'
+#' @section The mock:
+#' `local_mock_kernel()` returns the mock, an object with these methods:
+#'
+#' * `$outputs()`: what R published in the cell's output, in order, each a
+#'   list with a `type`: `"display_data"`, with `data` and `metadata`, or
+#'   `"clear_output"`, with `wait`. Data and metadata are as a frontend
+#'   receives them, parsed from JSON.
+#' * `$comms(target_name = NULL)`: the comms of one target, or all of them,
+#'   whether R or the frontend created them. Each comm has the interface
+#'   described in [comms].
+#' * `$sent(comm)`: the messages R sent through `comm`, in order, each a
+#'   list with a `type`, `"open"`, `"send"` or `"close"`, and `data`,
+#'   `metadata` and `buffers`, as a frontend receives them.
+#' * `$frontend_open(target_name, data = NULL, metadata = NULL)`: the
+#'   frontend opens a comm to `target_name`, whose callback, registered with
+#'   [comm_register_target()], R calls. Returns the comm, invisibly.
+#' * `$frontend_send(comm, data = NULL, metadata = NULL, buffers = list())`:
+#'   the frontend sends a message, which R passes to the comm's
+#'   `$on_message()` handler.
+#' * `$frontend_close(comm, data = NULL, metadata = NULL)`: the frontend
+#'   closes the comm, and R calls its `$on_close()` handler.
+#' * `$end_cell()`: the cell ends, and the options set with
+#'   [cell_options()] are restored. It also happens when the mock goes away.
+#'
+#' @param capabilities The capabilities the mock kernel provides, all those
+#'   that hera knows by default (see [xeusr_capabilities()]). Fewer
+#'   capabilities simulate an older or partial kernel.
+#' @param xeusr The xeus-r version the mock kernel reports.
+#' @param .local_envir The environment whose end removes the mock.
+#'
+#' @returns The mock, invisibly.
+#'
+#' @family testing
+#'
+#' @examples
+#' local({
+#'   kernel <- local_mock_kernel()
+#'
+#'   # A package registers a comm target, then the frontend opens a comm
+#'   comm_register_target("echo", function(comm, message) {
+#'     comm$on_message(function(message) comm$send(message$content$data))
+#'   })
+#'   comm <- kernel$frontend_open("echo")
+#'   kernel$frontend_send(comm, list(hello = "world"))
+#'   str(kernel$sent(comm))
+#'
+#'   display(1:3)
+#'   str(kernel$outputs())
+#' })
+#'
+#' @export
+local_mock_kernel <- function(
+  capabilities = xeusr_capability_table$capability,
+  xeusr = "0.12.0",
+  .local_envir = parent.frame()
+) {
+  rlang::check_installed("jsonlite", "for the mock kernel.")
+  capabilities <- as.character(capabilities)
+  unknown <- setdiff(capabilities, xeusr_capability_table$capability)
+  if (length(unknown)) {
+    cli::cli_abort("Unknown capabilit{?y/ies}: {.val {unknown}}.")
+  }
+
+  kernel <- mock_kernel_new()
+  api <- mock_kernel_api(kernel, capabilities, xeusr)
+
+  env <- new.env(parent = emptyenv())
+  for (name in names(api)) {
+    assign(paste0(".xr.api.", name), api[[name]], envir = env)
+  }
+
+  previous <- mock_kernel_state$api
+  mock_kernel_state$api <- env
+  withr::defer(
+    {
+      kernel$end_cell()
+      mock_kernel_state$api <- previous
+    },
+    envir = .local_envir
+  )
+
+  invisible(kernel)
+}
+
+# The API of the active mock kernel, which hera uses instead of the kernel's
+# tools:xeus-r. Mocks nest: each restores the one before it.
+mock_kernel_state <- new.env(parent = emptyenv())
+mock_kernel_api_env <- function() mock_kernel_state$api
+
+# The functions of the kernel's API that the mock provides.
+mock_kernel_api <- function(kernel, capabilities, xeusr) {
+  api <- list(
+    info = function() list(xeusr = xeusr, capabilities = capabilities)
+  )
+  if ("display" %in% capabilities) {
+    api$display_data <- function(data = NULL, metadata = NULL) {
+      kernel$publish(list(
+        type = "display_data",
+        data = mock_json(mock_json_object(data)),
+        metadata = mock_json(mock_json_object(metadata))
+      ))
+      invisible(NULL)
+    }
+  }
+  if ("clear_output" %in% capabilities) {
+    api$clear_output <- function(wait = FALSE) {
+      kernel$publish(list(type = "clear_output", wait = isTRUE(wait)))
+      invisible(NULL)
+    }
+  }
+  if ("text_plain" %in% capabilities) {
+    api$text_plain <- function(x) {
+      paste(utils::capture.output(print(x)), collapse = "\n")
+    }
+  }
+  if ("comm" %in% capabilities) {
+    api$comm_manager <- function() kernel$comm_manager
+  }
+  if ("cell_options" %in% capabilities) {
+    api$cell_options <- function(...) kernel$cell_options(...)
+  }
+  api
+}
+
+mock_kernel_new <- function() {
+  kernel <- new.env(parent = emptyenv())
+  outputs <- list()
+  comms <- list()
+  sent <- list()
+  targets <- list()
+  restore <- list()
+  count <- 0L
+  # Ids from a counter, so that the mock does not change the random seed.
+  next_id <- function(prefix) {
+    count <<- count + 1L
+    sprintf("%s%028d", prefix, count)
+  }
+
+  kernel$publish <- function(output) {
+    outputs[[length(outputs) + 1L]] <<- output
+  }
+  kernel$outputs <- function() outputs
+
+  kernel$cell_options <- function(...) {
+    old <- options(...)
+    restore[[length(restore) + 1L]] <<- old
+    invisible(old)
+  }
+  kernel$end_cell <- function() {
+    for (old in rev(restore)) {
+      options(old)
+    }
+    restore <<- list()
+    invisible(kernel)
+  }
+
+  # R sends a message through a comm.
+  record <- function(comm, type, data, metadata, buffers) {
+    stopifnot(is.list(buffers), all(vapply(buffers, is.raw, logical(1))))
+    id <- comm$id
+    sent[[id]][[length(sent[[id]]) + 1L]] <<- list(
+      type = type,
+      data = mock_json(mock_to_json(data, null = "null")),
+      metadata = mock_json(mock_json_object(metadata)),
+      buffers = buffers
+    )
+    if (identical(type, "close")) {
+      comm$closed <- TRUE
+    }
+    invisible(NULL)
+  }
+
+  new_comm <- function(target_name, description = "") {
+    comm <- mock_comm(next_id("c0mm"), target_name, description, record)
+    comms[[comm$id]] <<- comm
+    sent[[comm$id]] <<- list()
+    comm
+  }
+
+  kernel$comm_manager <- new.env(parent = emptyenv())
+  kernel$comm_manager$register_comm_target <- function(
+    target_name,
+    callback = function(comm, message) {}
+  ) {
+    targets[[target_name]] <<- callback
+    invisible(NULL)
+  }
+  kernel$comm_manager$unregister_comm_target <- function(target_name) {
+    targets[[target_name]] <<- NULL
+    invisible(NULL)
+  }
+  kernel$comm_manager$new_comm <- function(target_name, description = "") {
+    if (is.null(targets[[target_name]])) {
+      kernel$comm_manager$register_comm_target(target_name)
+    }
+    new_comm(target_name, description)
+  }
+  kernel$comm_manager$get_comm_info <- function(target_name = NULL) {
+    open <- Filter(
+      function(comm) {
+        !comm$closed &&
+          (is.null(target_name) || identical(comm$target_name, target_name))
+      },
+      comms
+    )
+    lapply(open, function(comm) c(target_name = comm$target_name))
+  }
+
+  kernel$comms <- function(target_name = NULL) {
+    if (is.null(target_name)) {
+      return(unname(comms))
+    }
+    unname(Filter(
+      function(comm) identical(comm$target_name, target_name),
+      comms
+    ))
+  }
+  kernel$sent <- function(comm) {
+    sent[[mock_comm_id(comm)]]
+  }
+
+  kernel$frontend_open <- function(target_name, data = NULL, metadata = NULL) {
+    callback <- targets[[target_name]]
+    if (is.null(callback)) {
+      cli::cli_abort("No comm target {.val {target_name}} is registered.")
+    }
+    comm <- new_comm(target_name)
+    callback(comm, mock_message(comm, next_id("0msg"), data, metadata))
+    invisible(comm)
+  }
+  kernel$frontend_send <- function(
+    comm,
+    data = NULL,
+    metadata = NULL,
+    buffers = list()
+  ) {
+    comm <- comms[[mock_comm_id(comm)]]
+    if (!is.null(comm$message_handler)) {
+      comm$message_handler(mock_message(
+        comm,
+        next_id("0msg"),
+        data,
+        metadata,
+        buffers
+      ))
+    }
+    invisible(NULL)
+  }
+  kernel$frontend_close <- function(comm, data = NULL, metadata = NULL) {
+    comm <- comms[[mock_comm_id(comm)]]
+    comm$closed <- TRUE
+    if (!is.null(comm$close_handler)) {
+      comm$close_handler(mock_message(comm, next_id("0msg"), data, metadata))
+    }
+    invisible(NULL)
+  }
+
+  structure(kernel, class = "hera_mock_kernel")
+}
+
+mock_comm_id <- function(comm) {
+  id <- if (is.environment(comm)) comm$id else comm
+  if (!rlang::is_string(id)) {
+    cli::cli_abort("{.arg comm} must be a comm of the mock kernel.")
+  }
+  id
+}
+
+# A comm, with the interface of the kernel's comms (see ?comms).
+mock_comm <- function(id, target_name, description, record) {
+  comm <- new.env(parent = emptyenv())
+  comm$id <- id
+  comm$target_name <- target_name
+  comm$description <- description
+  comm$closed <- FALSE
+  comm$message_handler <- NULL
+  comm$close_handler <- NULL
+  comm$open <- function(data = NULL, metadata = NULL, buffers = list()) {
+    record(comm, "open", data, metadata, buffers)
+  }
+  comm$send <- function(data = NULL, metadata = NULL, buffers = list()) {
+    record(comm, "send", data, metadata, buffers)
+  }
+  comm$close <- function(data = NULL, metadata = NULL, buffers = list()) {
+    record(comm, "close", data, metadata, buffers)
+  }
+  comm$on_message <- function(handler) {
+    comm$message_handler <- handler
+    invisible(NULL)
+  }
+  comm$on_close <- function(handler) {
+    comm$close_handler <- handler
+    invisible(NULL)
+  }
+  structure(comm, class = "hera_mock_comm")
+}
+
+# A message from the frontend, parsed as the kernel parses it.
+mock_message <- function(comm, id, data, metadata = NULL, buffers = list()) {
+  content <- list(comm_id = comm$id, data = data)
+  if (!is.null(comm$target_name)) {
+    content$target_name <- comm$target_name
+  }
+  message <- new.env(parent = emptyenv())
+  message$content <- jsonlite::fromJSON(mock_to_json(content, null = "null"))
+  message$header <- list(msg_id = id, msg_type = "comm_msg")
+  message$parent_header <- mock_json_parse("{}")
+  message$metadata <- jsonlite::fromJSON(mock_json_object(metadata))
+  message$buffers <- buffers
+  structure(message, class = "hera_mock_message")
+}
+
+# JSON as the kernel writes it.
+mock_to_json <- function(x, ...) {
+  jsonlite::toJSON(x, auto_unbox = TRUE, digits = NA, na = "null", ...)
+}
+mock_json_object <- function(x) {
+  if (!length(x)) {
+    x <- stats::setNames(list(), character())
+  }
+  mock_to_json(x)
+}
+mock_json_parse <- function(json) {
+  jsonlite::fromJSON(json, simplifyVector = FALSE)
+}
+# Data as a frontend receives it.
+mock_json <- function(json) mock_json_parse(json)
+
+#' @export
+print.hera_mock_kernel <- function(x, ...) {
+  cat(
+    cli::format_inline(
+      "<mock xeus-r kernel: {length(x$outputs())} output{?s}, {length(x$comms())} comm{?s}>"
+    ),
+    "\n",
+    sep = ""
+  )
+  invisible(x)
+}
+
+#' @export
+print.hera_mock_comm <- function(x, ...) {
+  description <- if (identical(x$description, "")) {
+    ""
+  } else {
+    cli::format_inline(" description='{x$description}'")
+  }
+  cat(
+    cli::format_inline(
+      "<Comm id={x$id} target_name='{x$target_name}'{description}>"
+    ),
+    "\n",
+    sep = ""
+  )
+  invisible(x)
+}
+
+#' @export
+print.hera_mock_message <- function(x, ...) {
+  for (field in c("content", "header", "parent_header", "metadata")) {
+    print(cli::rule(paste0("$", field)))
+    utils::str(x[[field]])
+  }
+  invisible(x)
+}

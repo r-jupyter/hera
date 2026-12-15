@@ -137,17 +137,18 @@ xeusr_capability_table <- data.frame(
 # The first xeus-r release with the kernel API.
 xeusr_api_since <- "0.12.0"
 
-# The kernel's API function `name`, or NULL.
+# The kernel's API function `name`, or NULL. A mock kernel, from
+# local_mock_kernel(), comes before the kernel's.
 xeusr_api_fn <- function(name) {
-  if (!xeusr_api_env_name %in% search()) {
-    return(NULL)
+  env <- mock_kernel_api_env()
+  if (is.null(env)) {
+    if (!xeusr_api_env_name %in% search()) {
+      return(NULL)
+    }
+    env <- as.environment(xeusr_api_env_name)
   }
 
-  fn <- get0(
-    paste0(".xr.api.", name),
-    envir = as.environment(xeusr_api_env_name),
-    inherits = FALSE
-  )
+  fn <- get0(paste0(".xr.api.", name), envir = env, inherits = FALSE)
 
   if (is.function(fn)) fn else NULL
 }
