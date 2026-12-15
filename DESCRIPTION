@@ -18,10 +18,13 @@ Depends:
     R (>= 4.5.0)
 Imports:
     cli,
-    rlang
+    rlang,
+    utils
 URL: https://github.com/tadascience/hera
 BugReports: https://github.com/tadascience/hera/issues
 Suggests:
+    base64enc,
+    htmltools,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
