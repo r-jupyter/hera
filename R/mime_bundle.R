@@ -119,8 +119,8 @@ mime_bundle.shiny.tag.list <- function(x, mimetypes = mime_types(x), ...) {
 # The text a value is shown as: the kernel's, so that values print as in the
 # rest of the notebook, or what print() writes outside a kernel.
 text_plain <- function(x) {
-  if (kernel_has("text_plain")) {
-    return(kernel_api("text_plain")(x))
+  if (xeusr_has("text_plain")) {
+    return(xeusr_api("text_plain")(x))
   }
 
   paste(utils::capture.output(print(x)), collapse = "\n")

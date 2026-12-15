@@ -74,13 +74,13 @@ test_that("text/plain is what print() writes outside a kernel", {
 })
 
 test_that("text/plain is the kernel's in a kernel", {
-  local_kernel(text_plain = function(x) "from the kernel")
+  local_xeusr(text_plain = function(x) "from the kernel")
 
   expect_identical(mime_bundle(1:3)$data[["text/plain"]], "from the kernel")
 })
 
 test_that("text/plain is what print() writes in a kernel without it", {
-  local_kernel()
+  local_xeusr()
 
   expect_identical(mime_bundle(1:3)$data[["text/plain"]], "[1] 1 2 3")
 })

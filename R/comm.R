@@ -92,15 +92,15 @@ get_comm_info <- function(target_name = NULL) {
 NULL
 
 comm_manager <- function(call = caller_env()) {
-  kernel_api("comm_manager", "comm", call = call)()
+  xeusr_api("comm_manager", "comm", call = call)()
 }
 
 # CommManager is an active binding, created when hera is loaded, so that it
 # is the kernel's comm manager whenever it is read.
 comm_manager_binding <- function() {
-  if (!kernel_has("comm")) {
+  if (!xeusr_has("comm")) {
     return(NULL)
   }
 
-  kernel_api("comm_manager", "comm")()
+  xeusr_api("comm_manager", "comm")()
 }

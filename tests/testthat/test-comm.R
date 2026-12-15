@@ -24,7 +24,7 @@ mock_comm_manager <- function() {
 
 test_that("CommManager is the kernel's comm manager", {
   manager <- mock_comm_manager()
-  local_kernel(comm_manager = function() manager, capabilities = "comm")
+  local_xeusr(comm_manager = function() manager, capabilities = "comm")
 
   expect_identical(CommManager, manager)
   expect_identical(hera::CommManager, manager)
@@ -37,7 +37,7 @@ test_that("CommManager is NULL outside a kernel", {
 
 test_that("comm functions forward to the comm manager", {
   manager <- mock_comm_manager()
-  local_kernel(comm_manager = function() manager, capabilities = "comm")
+  local_xeusr(comm_manager = function() manager, capabilities = "comm")
   callback <- function(comm, message) NULL
 
   expect_null(register_comm_target("echo", callback))
@@ -59,12 +59,12 @@ test_that("comm functions forward to the comm manager", {
 
 test_that("comm functions are an error outside a kernel", {
   expect_snapshot(new_comm("echo"), error = TRUE)
-  expect_error(register_comm_target("echo"), class = "hera_kernel_unavailable")
+  expect_error(register_comm_target("echo"), class = "hera_xeusr_unavailable")
 })
 
 test_that("comm functions are an error in a kernel without comms", {
-  local_kernel(capabilities = character())
+  local_xeusr(capabilities = character())
 
-  expect_error(new_comm("echo"), class = "hera_kernel_unsupported")
+  expect_error(new_comm("echo"), class = "hera_xeusr_unsupported")
   expect_null(CommManager)
 })

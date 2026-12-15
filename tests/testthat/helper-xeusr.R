@@ -1,6 +1,6 @@
 # Attaches a mocked kernel API, as xeus-r attaches tools:xeus-r, for the
 # duration of a test. Functions in `...` become .xr.api.<name>().
-local_kernel <- function(
+local_xeusr <- function(
   ...,
   version = 1L,
   capabilities = names(list(...)),
