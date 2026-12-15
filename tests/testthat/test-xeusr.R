@@ -35,6 +35,24 @@ test_that("an old kernel API is an error suggesting to update xeus-r", {
   expect_snapshot(f(), error = TRUE)
 })
 
+test_that("a newer kernel API is not used, even with familiar capabilities", {
+  local_xeusr(echo = function(x) x, version = 2L)
+  f <- function() xeusr_api("echo")
+
+  expect_false(is_xeusr())
+  expect_false(xeusr_has("echo"))
+  expect_error(f(), class = "hera_xeusr_unsupported")
+  expect_snapshot(f(), error = TRUE)
+})
+
+test_that("a malformed kernel API version is not used", {
+  local_xeusr(echo = function(x) x, version = NA_integer_)
+  expect_false(is_xeusr())
+
+  local_xeusr(echo = function(x) x, version = c(1L, 2L))
+  expect_false(is_xeusr())
+})
+
 test_that("a missing capability is an error", {
   local_xeusr(echo = function(x) x, capabilities = character())
   f <- function() xeusr_api("echo")

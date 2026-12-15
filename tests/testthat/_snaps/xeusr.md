@@ -15,6 +15,15 @@
       ! This xeus-r kernel is older than hera supports.
       i Update xeus-r.
 
+# a newer kernel API is not used, even with familiar capabilities
+
+    Code
+      f()
+    Condition
+      Error in `f()`:
+      ! This xeus-r kernel is newer than hera supports.
+      i Update hera.
+
 # a missing capability is an error
 
     Code

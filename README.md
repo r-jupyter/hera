@@ -26,12 +26,20 @@ hera moved here from xeus-r, where it was the kernel's own R code
 
 ## Installation
 
-Install the development version from GitHub:
+hera needs xeus-r 0.12.0 or later. Install the development version from
+GitHub:
 
 ``` r
 # install.packages("pak")
 pak::pak("tadascience/hera")
 ```
+
+Kernels before xeus-r 0.12.0 ship their own package named hera, which
+they need to run any cell. Do not install this hera into the R library of
+such a kernel: it would replace that package and break the kernel. To use
+both, install this hera into a separate library, for example with
+`pak::pak("tadascience/hera", lib = "~/R/hera")`, and use that library only
+with xeus-r 0.12.0 or later.
 
 ## Example
 
@@ -69,8 +77,10 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 hera calls the kernel through an API that xeus-r provides to R code. Its
 version changes only when the API changes in ways that break hera, and the
 kernel lists what it supports, so hera and xeus-r are released
-independently. Outside a kernel, or in a kernel that is too old, hera's
-functions fall back, or signal an error that says so.
+independently. hera uses only the API versions it implements. Outside a
+kernel, or in a kernel whose API version hera does not implement, older or
+newer, hera's functions fall back, or signal an error that says which to
+update.
 
 | hera | Kernel API | First xeus-r release with it |
 | --- | --- | --- |

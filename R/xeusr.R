@@ -27,8 +27,10 @@ is_xeusr <- function() {
 
 xeusr_api_env_name <- "tools:xeus-r"
 
-# The oldest API version hera works with.
-xeusr_api_version_min <- 1L
+# The API versions hera implements. A new version is a breaking change, so
+# a kernel with a version hera does not implement is not used, whether it
+# is older or newer.
+xeusr_api_versions <- 1L
 
 # The kernel's API function `name`, or NULL.
 xeusr_api_fn <- function(name) {
@@ -48,6 +50,13 @@ xeusr_api_fn <- function(name) {
 # The kernel's API version and capabilities, as a list with `version` and
 # `capabilities`, or NULL outside a kernel or with an API older than hera
 # supports.
+xeusr_api_supported <- function(version) {
+  is.numeric(version) &&
+    length(version) == 1L &&
+    !is.na(version) &&
+    version %in% xeusr_api_versions
+}
+
 xeusr_api_info <- function() {
   version <- xeusr_api_fn("version")
   if (is.null(version)) {
@@ -55,7 +64,7 @@ xeusr_api_info <- function() {
   }
 
   info <- version()
-  if (!is.numeric(info$version) || info$version < xeusr_api_version_min) {
+  if (!xeusr_api_supported(info$version)) {
     return(NULL)
   }
 
@@ -86,14 +95,25 @@ xeusr_api <- function(name, capability = name, call = caller_env()) {
       )
     }
 
-    cli::cli_abort(
+    kernel_version <- version()$version
+    newer <- is.numeric(kernel_version) &&
+      length(kernel_version) == 1L &&
+      !is.na(kernel_version) &&
+      kernel_version > max(xeusr_api_versions)
+
+    message <- if (newer) {
+      c(
+        "This xeus-r kernel is newer than hera supports.",
+        i = "Update hera."
+      )
+    } else {
       c(
         "This xeus-r kernel is older than hera supports.",
         i = "Update xeus-r."
-      ),
-      class = "hera_xeusr_unsupported",
-      call = call
-    )
+      )
+    }
+
+    cli::cli_abort(message, class = "hera_xeusr_unsupported", call = call)
   }
 
   fn <- xeusr_api_fn(name)
