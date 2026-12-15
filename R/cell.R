@@ -16,5 +16,5 @@
 #'
 #' @export
 cell_options <- function(...) {
-  invisible(kernel_api("cell_options")(...))
+  invisible(xeusr_api("cell_options")(...))
 }

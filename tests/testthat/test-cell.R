@@ -1,6 +1,6 @@
 test_that("cell_options() forwards to the kernel", {
   received <- NULL
-  local_kernel(cell_options = function(...) {
+  local_xeusr(cell_options = function(...) {
     received <<- list(...)
     list(jupyter.plot_width = 7)
   })
