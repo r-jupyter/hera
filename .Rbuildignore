@@ -6,3 +6,6 @@
 ^air\.toml$
 ^\.github$
 ^dev$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

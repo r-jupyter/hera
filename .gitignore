@@ -3,3 +3,8 @@
 .RData
 .Ruserdata
 docs
+vignettes/*.html
+vignettes/*.R
+inst/doc
+/doc/
+/Meta/

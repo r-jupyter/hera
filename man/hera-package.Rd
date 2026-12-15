@@ -11,6 +11,7 @@ Extension points for the 'xeus-r' 'Jupyter' kernel for R. Packages and notebooks
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://r-jupyter.github.io/hera/}
   \item \url{https://github.com/r-jupyter/hera}
   \item Report bugs at \url{https://github.com/r-jupyter/hera/issues}
 }

@@ -76,6 +76,10 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 }
 ```
 
+The article [A peacock in your notebook](https://r-jupyter.github.io/hera/articles/representations.html)
+(`vignette("representations", package = "hera")`) walks through an example,
+from plain text to a picture that fans out.
+
 ## Testing
 
 `local_mock_kernel()` makes hera's functions behave as in a xeus-r kernel

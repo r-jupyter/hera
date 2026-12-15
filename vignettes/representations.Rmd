@@ -1,0 +1,241 @@
+---
+title: "A peacock in your notebook: rich representations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A peacock in your notebook: rich representations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+A console shows text. A notebook can show much more: HTML, images,
+LaTeX, or anything a JupyterLab extension knows how to draw. This article
+gives a small object a rich representation, in the way a package would.
+The object is a peacock, the bird of Hera.
+
+```{r setup}
+library(hera)
+```
+
+## A plain bird
+
+A peacock has feathers, and a tail that is more or less spread:
+
+```{r}
+peacock <- function(feathers = 9, spread = 1) {
+  structure(list(feathers = feathers, spread = spread), class = "peacock")
+}
+
+format.peacock <- function(x, ...) {
+  tail <- if (x$spread >= 1) {
+    "fanned"
+  } else if (x$spread <= 0) {
+    "folded"
+  } else {
+    sprintf("%d%% open", round(100 * x$spread))
+  }
+  sprintf("<peacock> %d feathers, tail %s", x$feathers, tail)
+}
+
+print.peacock <- function(x, ...) {
+  cat(format(x), "\n", sep = "")
+  invisible(x)
+}
+
+peacock()
+```
+
+In a xeus-r notebook too, this is all the peacock is: the kernel shows a
+value as the text `print()` writes, unless a method of hera says otherwise.
+
+## Fanning out
+
+The bird deserves a picture. This function draws one in SVG, with an eye
+for each feather, spread over an angle that depends on `spread`:
+
+```{r}
+peacock_svg <- function(x, width = 240) {
+  ox <- 120
+  oy <- 130
+  point <- function(r, deg) {
+    c(ox + r * sinpi(deg / 180), oy - r * cospi(deg / 180))
+  }
+
+  half <- 100 * x$spread
+  angles <- if (x$feathers == 1) 0 else seq(-half, half, length.out = x$feathers)
+
+  feather <- function(deg) {
+    tip <- point(95, deg)
+    sprintf(
+      paste0(
+        '<line x1="%g" y1="%g" x2="%.1f" y2="%.1f" stroke="#7fd6a4" stroke-width="1.5"/>',
+        '<g transform="translate(%.1f,%.1f) rotate(%.1f)">',
+        '<ellipse rx="11" ry="14" fill="#1f9a72"/>',
+        '<ellipse cy="1.5" rx="7" ry="9" fill="#d9b23a"/>',
+        '<ellipse cy="2" rx="5.5" ry="7" fill="#2f73c8"/>',
+        '<ellipse cy="3" rx="3" ry="4" fill="#0b1630"/>',
+        "</g>"
+      ),
+      ox, oy, tip[1], tip[2], tip[1], tip[2], deg
+    )
+  }
+
+  body <- sprintf(
+    paste0(
+      '<ellipse cx="%g" cy="%g" rx="16" ry="30" fill="#276DC3"/>',
+      '<circle cx="%g" cy="%g" r="9" fill="#276DC3"/>',
+      '<circle cx="%g" cy="%g" r="1.8" fill="#ffffff"/>',
+      '<path d="M%g,%g l9,3 l-9,3 z" fill="#e8d9a8"/>'
+    ),
+    ox, oy + 20, ox, oy - 14, ox + 3, oy - 16, ox + 7, oy - 18
+  )
+
+  paste0(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" ',
+    'width="', width, '">',
+    paste(vapply(angles, feather, character(1)), collapse = ""),
+    body,
+    "</svg>"
+  )
+}
+```
+
+hera has two generics for representations, and the peacock gets a method
+for each. `mime_types()` lists the [MIME
+types](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types)
+an object can be shown as. `mime_bundle()` computes them:
+
+```{r}
+mime_types.peacock <- function(x) {
+  c("text/plain", "image/svg+xml")
+}
+
+mime_bundle.peacock <- function(x, mimetypes = mime_types(x), ...) {
+  data <- list()
+  if ("text/plain" %in% mimetypes) {
+    data[["text/plain"]] <- format(x)
+  }
+  if ("image/svg+xml" %in% mimetypes) {
+    data[["image/svg+xml"]] <- peacock_svg(x)
+  }
+  list(data = data, metadata = list())
+}
+```
+
+```{r, include = FALSE}
+# A notebook finds methods defined in its cells. Here, they are registered,
+# as a package's are.
+registerS3method("mime_types", "peacock", mime_types.peacock, asNamespace("hera"))
+registerS3method("mime_bundle", "peacock", mime_bundle.peacock, asNamespace("hera"))
+```
+
+Now, in a notebook, the value of a cell that ends with `peacock()` is shown
+as the bird:
+
+```{r, results = "asis", echo = FALSE}
+cat(mime_bundle(peacock())$data[["image/svg+xml"]])
+```
+
+The kernel sends both representations. The frontend shows the richest one
+it supports, the picture in JupyterLab. The text is still there for those
+that show only text, such as a console, or a notebook converted to a
+script.
+
+## Choosing what to show
+
+`display()` shows an object in the cell's output, anywhere in the cell
+rather than only at its end. Its `mimetypes` argument restricts the
+representations, for example to see the text in a notebook:
+
+```{r, eval = FALSE}
+display(peacock(), mimetypes = "text/plain")
+```
+
+With `clear_output()`, the bird can even open its tail. Each display
+replaces the previous one, and `wait = TRUE` keeps the old one until the
+new one arrives, so that the image does not flicker:
+
+```{r, eval = FALSE}
+for (spread in seq(0, 1, by = 0.1)) {
+  clear_output(wait = TRUE)
+  display(peacock(spread = spread))
+  Sys.sleep(0.1)
+}
+```
+
+```{r, results = "asis", echo = FALSE}
+steps <- vapply(
+  c(0, 0.5, 1),
+  function(spread) peacock_svg(peacock(spread = spread), width = 160),
+  character(1)
+)
+cat('<div style="display: flex; gap: 1em;">', steps, "</div>", sep = "")
+```
+
+Outside a notebook, `display()` prints the object and `clear_output()`
+does nothing, so the same code still runs in a console.
+
+## In a package
+
+A package registers the same methods, with roxygen2's `@exportS3Method`.
+hera can be in `Suggests` rather than `Imports`: the methods are registered
+when hera is loaded, which the kernel does when it starts.
+
+```r
+#' @exportS3Method hera::mime_types
+mime_types.peacock <- function(x) {
+  c("text/plain", "image/svg+xml")
+}
+
+#' @exportS3Method hera::mime_bundle
+mime_bundle.peacock <- function(x, mimetypes = mime_types(x), ...) {
+  # as above
+}
+```
+
+## Testing
+
+Tests run outside a notebook. `local_mock_kernel()` makes hera behave as in
+a kernel for the rest of a test, and records what it publishes, as the
+frontend would receive it:
+
+```{r}
+local({
+  kernel <- local_mock_kernel()
+
+  display(peacock(feathers = 5))
+
+  output <- kernel$outputs()[[1]]
+  print(output$type)
+  print(output$data[["text/plain"]])
+  print(substr(output$data[["image/svg+xml"]], 1, 40))
+})
+```
+
+So a test of the package can be:
+
+```r
+test_that("a peacock shows its feathers in notebooks", {
+  kernel <- local_mock_kernel()
+
+  display(peacock(feathers = 5))
+
+  data <- kernel$outputs()[[1]]$data
+  expect_equal(data[["text/plain"]], "<peacock> 5 feathers, tail fanned")
+  expect_match(data[["image/svg+xml"]], "^<svg")
+})
+```
+
+## Going further
+
+- Representations are sent as JSON: strings, numbers and lists. Binary
+  data, such as a PNG image, is base64 encoded.
+- `metadata` holds options for the frontend, keyed by MIME type, for
+  example `list("text/html" = list(isolated = TRUE))` to show HTML in an
+  iframe of its own.
+- A JupyterLab extension can define a MIME type of its own and draw it.
+  An object can then be represented by its data rather than by a picture,
+  with `text/plain` for the frontends without the extension.

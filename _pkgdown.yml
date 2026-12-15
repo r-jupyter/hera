@@ -1,0 +1,36 @@
+url: https://r-jupyter.github.io/hera/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Representations
+    desc: How R objects are shown in notebooks.
+    contents:
+      - mime_types
+  - title: Output
+    desc: The cell's output.
+    contents:
+      - display
+      - display_data
+  - title: Comms
+    desc: Communication with the frontend, for example for widgets.
+    contents:
+      - comms
+  - title: Cells
+    contents:
+      - cell_options
+  - title: The kernel
+    desc: Whether code runs in xeus-r, and what the kernel provides.
+    contents:
+      - is_xeusr
+      - xeusr_capabilities
+  - title: Testing
+    contents:
+      - local_mock_kernel
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - representations

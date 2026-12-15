@@ -21,13 +21,16 @@ Imports:
     rlang,
     utils,
     withr (>= 3.0.0)
-URL: https://github.com/r-jupyter/hera
+URL: https://r-jupyter.github.io/hera/, https://github.com/r-jupyter/hera
 BugReports: https://github.com/r-jupyter/hera/issues
 Suggests:
     base64enc,
     htmltools,
     jsonlite,
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0
