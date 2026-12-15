@@ -16,10 +16,17 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
     R (>= 4.5.0)
+Imports:
+    cli,
+    rlang,
+    utils
 URL: https://github.com/tadascience/hera
 BugReports: https://github.com/tadascience/hera/issues
 Suggests:
-    testthat (>= 3.0.0)
+    base64enc,
+    htmltools,
+    testthat (>= 3.0.0),
+    withr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0

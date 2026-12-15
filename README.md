@@ -14,18 +14,35 @@ The kernel works without hera: hera adds extension points. Loading it has
 no side effects, and its functions degrade gracefully outside a kernel, so
 packages can depend on it.
 
-hera is being moved here from xeus-r, where it was the kernel's own R code
+hera moved here from xeus-r, where it was the kernel's own R code
 ([jupyter-xeus/xeus-r#314](https://github.com/jupyter-xeus/xeus-r/issues/314)).
-Its extension points will arrive gradually.
+
+- `mime_bundle()` and `mime_types()`: representations of R objects in
+  notebooks. Packages register methods for their classes.
+- `display()`, `display_data()` and `clear_output()`: the cell's output.
+- `comm_register_target()`, `comm_new()` and the other `comm_` functions:
+  comms with the frontend, for example for widgets.
+- `cell_options()`: options for the current cell.
 
 ## Installation
 
-Install the development version from GitHub:
+hera needs xeus-r 0.12.0 or later. Install the development version from
+GitHub:
 
 ``` r
 # install.packages("pak")
 pak::pak("tadascience/hera")
 ```
+
+Kernels before xeus-r 0.12.0 ship their own package named hera, which
+they need to run any cell. Do not install this hera into the R library of
+such a kernel: it would replace that package and break the kernel. To use
+both, install this hera into a separate library, for example with
+`pak::pak("tadascience/hera", lib = "~/R/hera")`, and use that library only
+with xeus-r 0.12.0 or later. If this hera does replace an older kernel's,
+the kernel keeps running and each cell is an error, of name
+`hera_xeusr_too_old`, that says how to recover: update xeus-r, or reinstall
+the version you use.
 
 ## Example
 
@@ -34,4 +51,57 @@ library(hera)
 
 # TRUE in a xeus-r notebook, FALSE elsewhere
 is_xeusr()
+
+# Shown in the cell's output, or printed outside a notebook
+display(head(mtcars))
+
+# Plots of this cell only are 4 inches wide
+cell_options(jupyter.plot_width = 4)
 ```
+
+A package gives its objects rich representations by registering methods,
+with hera in `Suggests`:
+
+``` r
+#' @exportS3Method hera::mime_types
+mime_types.my_table <- function(x) c("text/plain", "text/html")
+
+#' @exportS3Method hera::mime_bundle
+mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
+  list(
+    data = list("text/plain" = format(x), "text/html" = my_table_html(x)),
+    metadata = list()
+  )
+}
+```
+
+## Compatibility with xeus-r
+
+hera calls the kernel through capabilities that xeus-r provides to R code,
+each a function with a fixed contract. The kernel lists the capabilities it
+provides, and each of hera's functions checks the one it needs when it is
+called. A kernel without it makes that function fall back, or signal an
+error that says which xeus-r release provides it. hera and xeus-r are
+therefore updated independently.
+
+A capability never changes once released: a new contract is a new
+capability, and the kernel keeps the old one for older versions of hera.
+
+`xeusr_capabilities()` lists the capabilities hera knows, the functions
+that use them, the first xeus-r release with each, and whether the current
+kernel provides them. `xeusr_has_capability()` tests one, for code that
+adapts to the kernel:
+
+``` r
+if (xeusr_has_capability("comm")) {
+  comm_register_target("my_target", function(comm, message) {})
+}
+```
+
+| Capability | hera functions | First xeus-r release |
+| --- | --- | --- |
+| `display` | `display()`, `display_data()` | 0.12.0 |
+| `clear_output` | `clear_output()` | 0.12.0 |
+| `text_plain` | `mime_bundle()` | 0.12.0 |
+| `comm` | `comm_*()`, `CommManager` | 0.12.0 |
+| `cell_options` | `cell_options()` | 0.12.0 |
