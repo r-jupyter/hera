@@ -2,7 +2,7 @@
 # duration of a test. Functions in `...` become .xr.api.<name>().
 local_xeusr <- function(
   ...,
-  version = 1L,
+  xeusr = "0.12.0",
   capabilities = names(list(...)),
   env = parent.frame()
 ) {
@@ -10,8 +10,8 @@ local_xeusr <- function(
   withr::defer(detach("tools:xeus-r", character.only = TRUE), envir = env)
 
   fns <- list(...)
-  fns$version <- function() {
-    list(version = version, capabilities = capabilities)
+  fns$info <- function() {
+    list(xeusr = xeusr, capabilities = capabilities)
   }
 
   for (name in names(fns)) {

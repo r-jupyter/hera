@@ -31,11 +31,23 @@ test_that("a xeus-r kernel without the API is too old", {
   expect_snapshot(f(), error = TRUE)
 })
 
-test_that("the kernel's API version does not decide what hera uses", {
-  local_xeusr(echo = function(x) x, version = 2L)
+test_that("hera reads the elements of the kernel's info it knows", {
+  local_xeusr(echo = function(x) x)
+  info <- .xr.api.info
+  assign(
+    ".xr.api.info",
+    function() c(info(), list(future = "ignored")),
+    envir = as.environment("tools:xeus-r")
+  )
 
   expect_true(is_xeusr())
   expect_identical(xeusr_api("echo")("hi"), "hi")
+})
+
+test_that("an unknown kernel version is left out of errors", {
+  local_xeusr(xeusr = NA_character_, capabilities = character())
+
+  expect_snapshot(xeusr_api("display_data", "display"), error = TRUE)
 })
 
 test_that("a missing capability is an error", {

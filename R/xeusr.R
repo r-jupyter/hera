@@ -97,7 +97,9 @@ xeusr_has_capability <- function(capability) {
 # rstudioapi calls RStudio's .rs.api.* functions in tools:rstudio. The
 # kernel's native routines are private to it.
 #
-# .xr.api.version() lists the capabilities the kernel provides. A capability
+# .xr.api.info() describes the kernel: a named list with its xeus-r version,
+# `xeusr`, and the capabilities it provides, `capabilities`. Its elements
+# are only ever added, so hera reads those it knows. A capability
 # is the contract of one function, which never changes once released: a new
 # contract is a new capability, so that hera adapts to what the kernel
 # provides instead of comparing version numbers. A function checks the
@@ -162,7 +164,7 @@ xeusr_embedded <- function() {
 # "api" in a kernel with the API, "old" in a xeus-r kernel without it, and
 # "none" outside a kernel.
 xeusr_state <- function() {
-  if (!is.null(xeusr_api_fn("version"))) {
+  if (!is.null(xeusr_api_fn("info"))) {
     "api"
   } else if (xeusr_embedded()) {
     "old"
@@ -171,15 +173,22 @@ xeusr_state <- function() {
   }
 }
 
+# The kernel's description, from .xr.api.info(), or NULL outside a kernel.
+xeusr_kernel_info <- function() {
+  info <- xeusr_api_fn("info")
+  if (is.null(info)) NULL else info()
+}
+
 # The capabilities the kernel provides, character(0) outside a kernel.
 xeusr_kernel_capabilities <- function() {
-  version <- xeusr_api_fn("version")
-  if (is.null(version)) {
-    return(character())
-  }
-
-  capabilities <- version()$capabilities
+  capabilities <- xeusr_kernel_info()$capabilities
   if (is.character(capabilities)) capabilities else character()
+}
+
+# The kernel's xeus-r version, or NULL when it is unknown.
+xeusr_kernel_version <- function() {
+  version <- xeusr_kernel_info()$xeusr
+  if (rlang::is_string(version) && nzchar(version)) version else NULL
 }
 
 
@@ -220,9 +229,16 @@ xeusr_api <- function(name, capability = name, call = caller_env()) {
       "Update xeus-r."
     }
 
+    kernel_version <- xeusr_kernel_version()
+    kernel <- if (is.null(kernel_version)) {
+      "This xeus-r kernel"
+    } else {
+      "This xeus-r kernel ({kernel_version})"
+    }
+
     cli::cli_abort(
       c(
-        "This xeus-r kernel does not provide {.val {capability}}.",
+        paste(kernel, "does not provide {.val {capability}}."),
         i = update
       ),
       class = "hera_xeusr_unsupported",
