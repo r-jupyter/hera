@@ -4,6 +4,14 @@
 #' representations [mime_bundle()] produces for it, as the kernel shows the
 #' value of a cell. Outside a xeus-r kernel, it prints the object.
 #'
+#' @section Outside a kernel:
+#' `display()` and `clear_output()` are meant for Jupyter notebooks with the
+#' xeus-r kernel. Outside a kernel, they fall back to printing the object
+#' and to doing nothing, and say so once per session in interactive
+#' sessions. Set `options(hera.verbosity = "quiet")` to silence the message,
+#' or `"verbose"` to show it at every call, as `lifecycle_verbosity` does for
+#' deprecations.
+#'
 #' @param obj An R object to display.
 #' @param ... Named metadata entries for the display message.
 #' @param mimetypes MIME types to represent `obj` as. Types it cannot be
@@ -19,6 +27,7 @@
 #' @export
 display <- function(obj, ..., mimetypes = mime_types(obj)) {
   if (!is_xeusr()) {
+    inform_outside_kernel("display", "prints the object")
     print(obj)
     return(invisible(obj))
   }
@@ -40,7 +49,7 @@ display <- function(obj, ..., mimetypes = mime_types(obj)) {
 #' * `display_data()` publishes representations in the cell's output, as a
 #'   Jupyter `display_data` message.
 #' * `clear_output()` clears the cell's output. Outside a xeus-r kernel, it
-#'   does nothing.
+#'   does nothing (see the section "Outside a kernel" in [display()]).
 #'
 #' @param data Representations, named by MIME type, for example
 #'   `list("text/plain" = "hello", "text/html" = "<b>hello</b>")`.
@@ -66,6 +75,7 @@ display_data <- function(data = NULL, metadata = NULL) {
 #' @export
 clear_output <- function(wait = FALSE) {
   if (!is_xeusr()) {
+    inform_outside_kernel("clear_output", "does nothing")
     return(invisible(NULL))
   }
 

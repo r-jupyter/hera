@@ -40,10 +40,10 @@ test_that("comm functions forward to the comm manager", {
   local_xeusr(comm_manager = function() manager, capabilities = "comm")
   callback <- function(comm, message) NULL
 
-  expect_null(register_comm_target("echo", callback))
-  comm <- new_comm("echo", description = "a comm")
-  get_comm_info("echo")
-  expect_null(unregister_comm_target("echo"))
+  expect_null(comm_register_target("echo", callback))
+  comm <- comm_new("echo", description = "a comm")
+  comm_info("echo")
+  expect_null(comm_unregister_target("echo"))
 
   expect_s3_class(comm, "mock_comm")
   expect_identical(
@@ -58,13 +58,13 @@ test_that("comm functions forward to the comm manager", {
 })
 
 test_that("comm functions are an error outside a kernel", {
-  expect_snapshot(new_comm("echo"), error = TRUE)
-  expect_error(register_comm_target("echo"), class = "hera_xeusr_unavailable")
+  expect_snapshot(comm_new("echo"), error = TRUE)
+  expect_error(comm_register_target("echo"), class = "hera_xeusr_unavailable")
 })
 
 test_that("comm functions are an error in a kernel without comms", {
   local_xeusr(capabilities = character())
 
-  expect_error(new_comm("echo"), class = "hera_xeusr_unsupported")
+  expect_error(comm_new("echo"), class = "hera_xeusr_unsupported")
   expect_null(CommManager)
 })

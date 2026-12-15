@@ -26,7 +26,7 @@ available, which avoids flickering.}
 \item \code{display_data()} publishes representations in the cell's output, as a
 Jupyter \code{display_data} message.
 \item \code{clear_output()} clears the cell's output. Outside a xeus-r kernel, it
-does nothing.
+does nothing (see the section "Outside a kernel" in \code{\link[=display]{display()}}).
 }
 }
 \examples{

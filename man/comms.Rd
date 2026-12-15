@@ -2,24 +2,24 @@
 % Please edit documentation in R/comm.R
 \name{comms}
 \alias{comms}
-\alias{register_comm_target}
-\alias{unregister_comm_target}
-\alias{new_comm}
-\alias{get_comm_info}
+\alias{comm_register_target}
+\alias{comm_unregister_target}
+\alias{comm_new}
+\alias{comm_info}
 \alias{CommManager}
 \title{Comms: communication with the frontend}
 \usage{
-register_comm_target(
+comm_register_target(
   target_name,
   callback = function(comm, message) {
  }
 )
 
-unregister_comm_target(target_name)
+comm_unregister_target(target_name)
 
-new_comm(target_name, description = "")
+comm_new(target_name, description = "")
 
-get_comm_info(target_name = NULL)
+comm_info(target_name = NULL)
 
 CommManager
 }
@@ -33,10 +33,10 @@ CommManager
 }
 \value{
 \itemize{
-\item \code{register_comm_target()}, \code{unregister_comm_target()}: \code{NULL},
+\item \code{comm_register_target()}, \code{comm_unregister_target()}: \code{NULL},
 invisibly.
-\item \code{new_comm()}: a comm.
-\item \code{get_comm_info()}: the open comms, as a list named by comm id.
+\item \code{comm_new()}: a comm.
+\item \code{comm_info()}: the open comms, as a list named by comm id.
 }
 }
 \description{
@@ -44,13 +44,15 @@ Comms exchange messages between R and the notebook's frontend, for
 example with Jupyter widgets. The xeus-r kernel creates the comm and
 message objects, described below; hera forwards to it.
 \itemize{
-\item \code{register_comm_target()} calls \code{callback(comm, message)} when the
-frontend opens a comm for \code{target_name}. \code{unregister_comm_target()}
+\item \code{comm_register_target()} calls \code{callback(comm, message)} when the
+frontend opens a comm for \code{target_name}. \code{comm_unregister_target()}
 stops it.
-\item \code{new_comm()} creates a comm for \code{target_name}, to open with \verb{$open()}.
-\item \code{get_comm_info()} lists the open comms, of one target or all of them.
-\item \code{CommManager} is the kernel's comm manager, whose methods of the same
-names these functions call. It is \code{NULL} outside a xeus-r kernel.
+\item \code{comm_new()} creates a comm for \code{target_name}, to open with \verb{$open()}.
+\item \code{comm_info()} lists the open comms, of one target or all of them.
+\item \code{CommManager} is the kernel's comm manager, whose methods these
+functions call: \verb{$register_comm_target()}, \verb{$unregister_comm_target()},
+\verb{$new_comm()} and \verb{$get_comm_info()}. It is \code{NULL} outside a xeus-r
+kernel.
 }
 }
 \section{Comms}{
@@ -78,13 +80,13 @@ sends is \code{message$content$data}.
 
 \examples{
 if (is_xeusr()) {
-  register_comm_target("echo", function(comm, message) {
+  comm_register_target("echo", function(comm, message) {
     comm$on_message(function(message) {
       comm$send(message$content$data)
     })
   })
 
-  comm <- new_comm("echo")
+  comm <- comm_new("echo")
   comm$open(data = list(hello = "world"))
 }
 
