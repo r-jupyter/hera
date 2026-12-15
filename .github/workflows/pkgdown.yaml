@@ -1,6 +1,6 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
-# Builds the website, to check it on pull requests. Where it is published
-# from is decided separately: https://tada.science/hera
+# Builds the website at https://r-jupyter.github.io/hera/: on pull requests
+# to check it, and on main to publish it with GitHub Pages.
 on:
   push:
     branches: [main]
@@ -12,8 +12,11 @@ name: pkgdown
 permissions:
   contents: read
 
+concurrency:
+  group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
+
 jobs:
-  pkgdown:
+  build:
     runs-on: ubuntu-latest
 
     env:
@@ -37,7 +40,25 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-pages-artifact@v4
         with:
-          name: site
           path: docs
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -76,7 +76,7 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 }
 ```
 
-The article [A peacock in your notebook](https://tada.science/hera/articles/representations.html)
+The article [A peacock in your notebook](https://r-jupyter.github.io/hera/articles/representations.html)
 (`vignette("representations", package = "hera")`) walks through an example,
 from plain text to a picture that fans out.
 
