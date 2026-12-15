@@ -4,7 +4,7 @@ def hexpts(s, cx=260, cy=300):
     pts = [(260, 0), (520, 150), (520, 450), (260, 600), (0, 450), (0, 150)]
     return " ".join(f"{cx+(x-cx)*s:.1f},{cy+(y-cy)*s:.1f}" for x, y in pts)
 
-ox, oy = 260, 345   # where the tail feathers meet, behind the body
+ox, oy = 260, 330   # where the tail feathers meet, behind the body
 def pol(r, deg):     # deg: 0 = straight up, positive to the right
     a = math.radians(deg)
     return ox + r * math.sin(a), oy - r * math.cos(a)

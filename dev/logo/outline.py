@@ -4,7 +4,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 font = TTFont(os.path.join(os.environ["CONDA_PREFIX"], "fonts", "Ubuntu-M.ttf"))
 gs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
-text, size, spacing, cx, base = "hera", 96, 3, 260, 527
+text, size, spacing, cx, base = "hera", 84, 3, 260, 494
 s = size / upm
 widths = [gs[cmap[ord(c)]].width * s for c in text]
 total = sum(widths) + spacing * (len(text) - 1)
