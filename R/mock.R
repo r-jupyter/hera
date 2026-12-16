@@ -131,7 +131,12 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
     }
   }
   if ("text_plain" %in% capabilities) {
+    # The kernel's text: what print() writes, except for htmlwidgets,
+    # which say that jupyter.htmlwidgets is missing.
     api$text_plain <- function(x) {
+      if (inherits(x, "htmlwidget")) {
+        return("HTML widget requires the jupyter.htmlwidgets package.")
+      }
       paste(utils::capture.output(print(x)), collapse = "\n")
     }
   }
