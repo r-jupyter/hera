@@ -63,6 +63,15 @@ the frontend sends a message, which R passes to the comm's
 \verb{$on_message()} handler.
 \item \verb{$frontend_close(comm, data = NULL, metadata = NULL)}: the frontend
 closes the comm, and R calls its \verb{$on_close()} handler.
+\item \verb{$frontend_announce(capabilities = list(), connection = NULL)}: a
+frontend connection announces its capabilities (see \code{\link[=frontend_has]{frontend_has()}}),
+a named list such as \code{list("r-jupyter.statusbar" = list(protocols = 1))}.
+The handlers registered with \code{\link[=frontend_on_announce]{frontend_on_announce()}} are called; an
+error in one is a warning, where the kernel logs it. A new connection
+by default, or an existing one, whose announcement it replaces.
+Returns the connection's id, invisibly.
+\item \verb{$frontend_disconnect(connection)}: a connection goes away, and with it
+what it announced.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }

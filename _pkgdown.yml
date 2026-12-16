@@ -40,6 +40,10 @@ reference:
     desc: Communication with the frontend, for example for widgets.
     contents:
       - comms
+  - title: Frontends
+    desc: What the frontends connected to the kernel support.
+    contents:
+      - frontend
   - title: Cells
     contents:
       - cell_options

@@ -115,21 +115,24 @@ xeusr_capability_table <- data.frame(
     "clear_output",
     "text_plain",
     "comm",
-    "cell_options"
+    "cell_options",
+    "frontend_capabilities"
   ),
   description = c(
     "Publish display data in the cell's output.",
     "Clear the cell's output.",
     "The text the kernel shows for a value.",
     "Comms with the frontend, through the kernel's comm manager.",
-    "Options for the current cell."
+    "Options for the current cell.",
+    "What the connected frontends announce they support."
   ),
   functions = c(
     "display(), display_data()",
     "clear_output()",
     "mime_bundle()",
     "comm_*(), CommManager",
-    "cell_options()"
+    "cell_options()",
+    "frontend_*()"
   ),
   xeusr = "1.0.0"
 )
