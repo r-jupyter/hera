@@ -1,0 +1,62 @@
+test_that("handlers get the errors that terminate a cell, in order", {
+  kernel <- local_mock_kernel()
+  seen <- list()
+  on_uncaught_error(function(cnd) seen <<- c(seen, list(list("a", cnd))))
+  stop_b <- on_uncaught_error(function(cnd) seen <<- c(seen, list("b")))
+
+  cnd <- simpleError("uncaught")
+  kernel$uncaught_error(cnd)
+  stop_b()
+  stop_b()
+  kernel$uncaught_error(cnd)
+
+  expect_identical(seen, list(list("a", cnd), "b", list("a", cnd)))
+})
+
+test_that("handlers see the stack of the error", {
+  kernel <- local_mock_kernel()
+  functions <- NULL
+  on_uncaught_error(function(cnd) {
+    functions <<- lapply(seq_len(sys.nframe()), sys.function)
+  })
+  failing <- function() stop("deep")
+
+  try(
+    withCallingHandlers(failing(), error = kernel$uncaught_error),
+    silent = TRUE
+  )
+
+  expect_true(any(vapply(functions, identical, logical(1), failing)))
+})
+
+test_that("what a handler displays is in the cell's output", {
+  kernel <- local_mock_kernel()
+  on_uncaught_error(function(cnd) display_data(list("text/plain" = "Fix")))
+
+  kernel$uncaught_error(simpleError("uncaught"))
+
+  expect_identical(kernel$outputs()[[1]]$data, list("text/plain" = "Fix"))
+})
+
+test_that("a failing handler is a warning, and the others run", {
+  kernel <- local_mock_kernel()
+  called <- FALSE
+  on_uncaught_error(function(cnd) stop("boom"))
+  on_uncaught_error(function(cnd) called <<- TRUE)
+
+  expect_warning(kernel$uncaught_error(simpleError("x")), "boom")
+  expect_true(called)
+})
+
+test_that("without the capability, or a kernel, handlers are never called", {
+  stop_handler <- on_uncaught_error(function(cnd) NULL)
+  expect_null(stop_handler())
+
+  local_mock_kernel(capabilities = "display")
+  stop_handler <- on_uncaught_error(function(cnd) NULL)
+  expect_null(stop_handler())
+})
+
+test_that("the handler must be a function", {
+  expect_snapshot(on_uncaught_error("stop"), error = TRUE)
+})
