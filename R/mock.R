@@ -41,6 +41,15 @@
 #' * `$frontend_close(comm, data = NULL, metadata = NULL)`: the frontend
 #'   closes the comm, and R calls its `$on_close()` handler. Closing a comm
 #'   that is already closed does nothing.
+#' * `$frontend_announce(capabilities = list(), connection = NULL)`: a
+#'   frontend connection announces its capabilities (see [frontend_has()]),
+#'   a named list such as `list("r-jupyter.statusbar" = list(protocols = 1))`.
+#'   The handlers registered with [frontend_on_announce()] are called; an
+#'   error in one is a warning, where the kernel logs it. A new connection
+#'   by default, or an existing one, whose announcement it replaces.
+#'   Returns the connection's id, invisibly.
+#' * `$frontend_disconnect(connection)`: a connection goes away, and with it
+#'   what it announced.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -146,6 +155,12 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
   if ("cell_options" %in% capabilities) {
     api$cell_options <- function(...) kernel$cell_options(...)
   }
+  if ("frontend_capabilities" %in% capabilities) {
+    api$frontend_capabilities <- function() kernel$frontends()
+    api$frontend_on_announce <- function(handler) {
+      kernel$frontend_on_announce(handler)
+    }
+  }
   api
 }
 
@@ -161,6 +176,47 @@ mock_kernel_new <- function() {
   next_id <- function(prefix) {
     count <<- count + 1L
     sprintf("%s%028d", prefix, count)
+  }
+
+  # Frontend connections and what they announced, and the handlers of
+  # announcements, in the order they were registered.
+  frontends <- stats::setNames(list(), character())
+  announce_handlers <- list()
+
+  kernel$frontends <- function() frontends
+  kernel$frontend_on_announce <- function(handler) {
+    key <- next_id("h4nd")
+    announce_handlers[[key]] <<- handler
+    invisible(function() {
+      announce_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$frontend_announce <- function(
+    capabilities = list(),
+    connection = NULL
+  ) {
+    if (is.null(connection)) {
+      connection <- next_id("fr0n")
+    }
+    # Parsed from JSON as the kernel parses it.
+    capabilities <- jsonlite::fromJSON(mock_json_object(capabilities))
+    frontends[[connection]] <<- capabilities
+    for (handler in announce_handlers) {
+      tryCatch(
+        handler(capabilities, connection),
+        error = function(cnd) {
+          cli::cli_warn(
+            "A frontend capabilities handler failed: {conditionMessage(cnd)}"
+          )
+        }
+      )
+    }
+    invisible(connection)
+  }
+  kernel$frontend_disconnect <- function(connection) {
+    frontends[[connection]] <<- NULL
+    invisible(NULL)
   }
 
   kernel$publish <- function(output) {

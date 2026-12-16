@@ -1,5 +1,12 @@
 # hera 1.0.0
 
+* `frontend_capabilities()`, `frontend_has()` and `frontend_on_announce()`
+  tell what the frontends connected to the kernel support, as they announce
+  it over the `r-jupyter.frontend-capabilities` comm, the kernel's
+  `frontend_capabilities` capability (#25). Packages can tell whether a
+  frontend will show what they send, and send a frontend that connects later
+  the state it missed. `local_mock_kernel()` plays frontends with
+  `$frontend_announce()` and `$frontend_disconnect()`.
 * hera moves to its own repository, as a package for extending the xeus-r
   kernel. The kernel's own R code stays in xeus-r, and the kernel works
   without hera (jupyter-xeus/xeus-r#314).
