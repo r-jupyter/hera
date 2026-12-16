@@ -13,6 +13,7 @@ Description: Extension points for the 'xeus-r' 'Jupyter' kernel for R.
     Loading the package has no side effects, and its functions degrade
     gracefully outside a kernel.
 License: MIT + file LICENSE
+Config/Needs/website: r-jupyter/jupyter.pkgdown
 Encoding: UTF-8
 Depends:
     R (>= 4.5.0)
