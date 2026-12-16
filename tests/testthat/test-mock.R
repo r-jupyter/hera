@@ -123,7 +123,7 @@ test_that("cell options are restored when the mock goes away", {
 })
 
 test_that("fewer capabilities simulate an older or partial kernel", {
-  local_mock_kernel(capabilities = c("display", "text_plain"), xeusr = "0.12.0")
+  local_mock_kernel(capabilities = c("display", "text_plain"), xeusr = "1.0.0")
 
   expect_true(xeusr_has_capability("display"))
   expect_false(xeusr_has_capability("comm"))

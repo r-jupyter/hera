@@ -1,6 +1,6 @@
 Package: hera
 Title: Extend the 'xeus-r' 'Jupyter' Kernel
-Version: 0.7.0.9000
+Version: 1.0.0
 Authors@R: c(
     person("Romain", "François", email = "romain@tada.science",
         role = c("aut", "cre")),

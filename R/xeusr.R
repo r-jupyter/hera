@@ -1,7 +1,7 @@
 #' Is R running in a xeus-r kernel?
 #'
 #' Tests whether the current R session runs in a xeus-r Jupyter kernel that
-#' provides the API hera uses, from xeus-r 0.12.0. hera's functions forward
+#' provides the API hera uses, from xeus-r 1.0.0. hera's functions forward
 #' to the kernel when it does, and fall back otherwise.
 #'
 #' @return `TRUE` in a xeus-r kernel, `FALSE` otherwise.
@@ -131,11 +131,11 @@ xeusr_capability_table <- data.frame(
     "comm_*(), CommManager",
     "cell_options()"
   ),
-  xeusr = "0.12.0"
+  xeusr = "1.0.0"
 )
 
 # The first xeus-r release with the kernel API.
-xeusr_api_since <- "0.12.0"
+xeusr_api_since <- "1.0.0"
 
 # The kernel's API function `name`, or NULL. A mock kernel, from
 # local_mock_kernel(), comes before the kernel's.

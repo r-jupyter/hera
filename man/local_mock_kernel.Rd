@@ -6,7 +6,7 @@
 \usage{
 local_mock_kernel(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "0.12.0",
+  xeusr = "1.0.0",
   .local_envir = parent.frame()
 )
 }

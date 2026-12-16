@@ -2,7 +2,7 @@
 # duration of a test. Functions in `...` become .xr.api.<name>().
 local_xeusr <- function(
   ...,
-  xeusr = "0.12.0",
+  xeusr = "1.0.0",
   capabilities = names(list(...)),
   env = parent.frame()
 ) {

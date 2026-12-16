@@ -1,4 +1,4 @@
-# Kernels before xeus-r 0.12.0 ship their own package named hera, and run
+# Kernels before xeus-r 1.0.0 ship their own package named hera, and run
 # every cell through it: they load it at startup and call hera:::hera_call()
 # and hera:::hera_new() from C++. This hera can replace that package when it
 # is installed into the same library. Those kernels then find hera, but not
@@ -7,7 +7,7 @@
 # These two functions keep such a kernel running, and make it say what
 # happened: each cell is an error with the way out, and completion,
 # inspection and comms find nothing. They return what xeus-r 0.11 expects,
-# because an R error from them ends the kernel. Kernels from xeus-r 0.12.0
+# because an R error from them ends the kernel. Kernels from xeus-r 1.0.0
 # never call them.
 
 hera_call <- function(fn, ...) {
