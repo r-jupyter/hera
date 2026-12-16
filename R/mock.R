@@ -39,7 +39,8 @@
 #'   the frontend sends a message, which R passes to the comm's
 #'   `$on_message()` handler.
 #' * `$frontend_close(comm, data = NULL, metadata = NULL)`: the frontend
-#'   closes the comm, and R calls its `$on_close()` handler.
+#'   closes the comm, and R calls its `$on_close()` handler. Closing a comm
+#'   that is already closed does nothing.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -175,9 +176,22 @@ mock_kernel_new <- function() {
     invisible(kernel)
   }
 
-  # R sends a message through a comm.
+  # R sends a message through a comm. As in the kernel, a comm closed by
+  # either side is closed for good: closing it again does nothing, and
+  # opening it or sending on it is an error.
   record <- function(comm, type, data, metadata, buffers) {
     stopifnot(is.list(buffers), all(vapply(buffers, is.raw, logical(1))))
+    if (comm$closed) {
+      if (identical(type, "close")) {
+        return(invisible(NULL))
+      }
+      action <- if (identical(type, "open")) "open" else "send a message on"
+      cli::cli_abort(
+        "Can't {action} comm {.val {comm$id}}: it is closed.",
+        class = "xeusr_comm_closed",
+        call = rlang::caller_env()
+      )
+    }
     id <- comm$id
     sent[[id]][[length(sent[[id]]) + 1L]] <<- list(
       type = type,
@@ -269,6 +283,10 @@ mock_kernel_new <- function() {
   }
   kernel$frontend_close <- function(comm, data = NULL, metadata = NULL) {
     comm <- comms[[mock_comm_id(comm)]]
+    # The kernel no longer knows a closed comm, and ignores closing it again.
+    if (comm$closed) {
+      return(invisible(NULL))
+    }
     comm$closed <- TRUE
     if (!is.null(comm$close_handler)) {
       comm$close_handler(mock_message(comm, next_id("0msg"), data, metadata))
