@@ -69,6 +69,12 @@ the frontend sends.
 \item \verb{$on_close(handler)}: \code{handler(message)} is called when the frontend
 closes the comm.
 }
+
+A comm closed by either side is closed for good: \code{comm_info()} no longer
+lists it, \verb{$close()} does nothing, and \verb{$open()} and \verb{$send()} signal an
+error of class \code{xeusr_comm_closed}. In Jupyter, every frontend connected
+to the kernel shares a comm, and a frontend that does not know its target
+closes it, for all of them.
 }
 
 \section{Messages}{

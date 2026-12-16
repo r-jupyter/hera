@@ -62,7 +62,8 @@ frontend opens a comm to \code{target_name}, whose callback, registered with
 the frontend sends a message, which R passes to the comm's
 \verb{$on_message()} handler.
 \item \verb{$frontend_close(comm, data = NULL, metadata = NULL)}: the frontend
-closes the comm, and R calls its \verb{$on_close()} handler.
+closes the comm, and R calls its \verb{$on_close()} handler. Closing a comm
+that is already closed does nothing.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }

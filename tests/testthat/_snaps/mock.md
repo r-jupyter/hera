@@ -1,3 +1,11 @@
+# a comm R closes is closed for good
+
+    Code
+      comm$send(list(a = 1))
+    Condition
+      Error in `comm$send()`:
+      ! Can't send a message on comm "c0mm0000000000000000000000000001": it is closed.
+
 # comms that R creates are recorded with what R sends
 
     Code

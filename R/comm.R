@@ -27,6 +27,12 @@
 #' * `$on_close(handler)`: `handler(message)` is called when the frontend
 #'   closes the comm.
 #'
+#' A comm closed by either side is closed for good: `comm_info()` no longer
+#' lists it, `$close()` does nothing, and `$open()` and `$send()` signal an
+#' error of class `xeusr_comm_closed`. In Jupyter, every frontend connected
+#' to the kernel shares a comm, and a frontend that does not know its target
+#' closes it, for all of them.
+#'
 #' @section Messages:
 #' `$content`, `$header`, `$parent_header`, `$metadata`: lists, from the
 #' message's JSON. `$buffers`: a list of raw vectors. The data a frontend
