@@ -83,20 +83,8 @@ mime_bundle <- function(x, mimetypes = mime_types(x), ...) {
 
 #' @export
 mime_bundle.default <- function(x, mimetypes = mime_types(x), ...) {
-  # htmlwidgets are represented by the jupyter.htmlwidgets package, which
-  # registers a method for them. Without it, this explains what is missing.
-  if (inherits(x, "htmlwidget")) {
-    data <- namedlist()
-
-    if ("text/plain" %in% mimetypes) {
-      data[[
-        "text/plain"
-      ]] <- "HTML widget requires the jupyter.htmlwidgets package."
-    }
-
-    return(list(data = data, metadata = namedlist()))
-  }
-
+  # The text is the kernel's. It says what is missing for values that a
+  # package represents, such as htmlwidgets without jupyter.htmlwidgets.
   data <- namedlist()
 
   if ("text/plain" %in% mimetypes) {

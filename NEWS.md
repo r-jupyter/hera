@@ -43,3 +43,7 @@
   data and what R sends through comms, as a frontend receives them, and the
   test plays the frontend. Fewer capabilities simulate older or partial
   kernels.
+* A comm closed by either side is closed for good, in xeus-r and in the
+  mock kernel: `$close()` does nothing on a closed comm, and `$open()` and
+  `$send()` signal an error of class `xeusr_comm_closed`
+  (jupyter-xeus/xeus-r#347).

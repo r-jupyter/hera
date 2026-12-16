@@ -53,10 +53,11 @@ test_that("display data is recorded as a frontend receives it", {
 test_that("R and the frontend exchange messages through comms", {
   kernel <- local_mock_kernel()
   received <- NULL
+  closed <- NULL
   comm_register_target("echo", function(comm, message) {
     received <<- message$content$data
     comm$on_message(function(message) comm$send(message$content$data))
-    comm$on_close(function(message) comm$send(list(closed = TRUE)))
+    comm$on_close(function(message) closed <<- message$content$data)
   })
 
   comm <- kernel$frontend_open("echo", data = list(hello = "world"))
@@ -68,13 +69,46 @@ test_that("R and the frontend exchange messages through comms", {
   )
 
   kernel$frontend_send(comm, list(x = 1:3))
-  kernel$frontend_close(comm)
+  kernel$frontend_close(comm, list(bye = TRUE))
 
   sent <- kernel$sent(comm)
-  expect_identical(vapply(sent, `[[`, "", "type"), c("send", "send"))
+  expect_identical(vapply(sent, `[[`, "", "type"), "send")
   expect_identical(sent[[1]]$data, list(x = list(1L, 2L, 3L)))
-  expect_identical(sent[[2]]$data, list(closed = TRUE))
+  expect_identical(closed, list(bye = TRUE))
   expect_length(comm_info("echo"), 0)
+})
+
+test_that("a comm the frontend closes is closed for R", {
+  kernel <- local_mock_kernel()
+  closes <- 0L
+  comm_register_target("echo", function(comm, message) {
+    comm$on_close(function(message) closes <<- closes + 1L)
+  })
+  comm <- kernel$frontend_open("echo")
+
+  kernel$frontend_close(comm)
+  kernel$frontend_close(comm)
+  expect_identical(closes, 1L)
+
+  expect_error(comm$send(list(a = 1)), class = "xeusr_comm_closed")
+  expect_no_error(comm$close())
+  expect_length(kernel$sent(comm), 0)
+})
+
+test_that("a comm R closes is closed for good", {
+  kernel <- local_mock_kernel()
+  comm <- comm_new("widget")
+  comm$open()
+  comm$close()
+
+  expect_length(comm_info("widget"), 0)
+  expect_no_error(comm$close())
+  expect_error(comm$open(), class = "xeusr_comm_closed")
+  expect_snapshot(error = TRUE, comm$send(list(a = 1)))
+  expect_identical(
+    vapply(kernel$sent(comm), `[[`, "", "type"),
+    c("open", "close")
+  )
 })
 
 test_that("comms that R creates are recorded with what R sends", {

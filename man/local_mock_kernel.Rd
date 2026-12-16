@@ -62,7 +62,8 @@ frontend opens a comm to \code{target_name}, whose callback, registered with
 the frontend sends a message, which R passes to the comm's
 \verb{$on_message()} handler.
 \item \verb{$frontend_close(comm, data = NULL, metadata = NULL)}: the frontend
-closes the comm, and R calls its \verb{$on_close()} handler.
+closes the comm, and R calls its \verb{$on_close()} handler. Closing a comm
+that is already closed does nothing.
 \item \verb{$frontend_announce(capabilities = list(), connection = NULL)}: a
 frontend connection announces its capabilities (see \code{\link[=frontend_has]{frontend_has()}}),
 a named list such as \code{list("r-jupyter.statusbar" = list(protocols = 1))}.
