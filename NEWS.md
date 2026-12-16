@@ -1,4 +1,4 @@
-# hera (development version)
+# hera 1.0.0
 
 * hera moves to its own repository, as a package for extending the xeus-r
   kernel. The kernel's own R code stays in xeus-r, and the kernel works
