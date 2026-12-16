@@ -11,8 +11,8 @@
   of class `hera_xeusr_unsupported`, naming the xeus-r release that
   provides it. `xeusr_capabilities()` lists them, and
   `xeusr_has_capability()` tests one. `is_xeusr()`
-  is `TRUE` in kernels that provide the API, from xeus-r 0.12.0.
-* Kernels before xeus-r 0.12.0 run every cell through the hera package
+  is `TRUE` in kernels that provide the API, from xeus-r 1.0.0.
+* Kernels before xeus-r 1.0.0 run every cell through the hera package
   they ship with. If this hera replaces it, those kernels keep running and
   each cell is an error, `hera_xeusr_too_old`, that says how to recover,
   instead of the kernel stopping on the first cell.

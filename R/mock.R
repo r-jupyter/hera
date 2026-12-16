@@ -72,7 +72,7 @@
 #' @export
 local_mock_kernel <- function(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "0.12.0",
+  xeusr = "1.0.0",
   .local_envir = parent.frame()
 ) {
   rlang::check_installed("jsonlite", "for the mock kernel.")

@@ -13,7 +13,7 @@
     Condition
       Error:
       ! This xeus-r kernel does not provide "display".
-      i Update xeus-r to 0.12.0 or later.
+      i Update xeus-r to 1.0.0 or later.
 
 # a missing capability is an error
 
@@ -21,7 +21,7 @@
       f()
     Condition
       Error in `f()`:
-      ! This xeus-r kernel (0.12.0) does not provide "echo".
+      ! This xeus-r kernel (1.0.0) does not provide "echo".
       i Update xeus-r.
 
 # a missing known capability names the xeus-r release with it
@@ -30,8 +30,8 @@
       f()
     Condition
       Error in `f()`:
-      ! This xeus-r kernel (0.12.0) does not provide "display".
-      i Update xeus-r to 0.12.0 or later.
+      ! This xeus-r kernel (1.0.0) does not provide "display".
+      i Update xeus-r to 1.0.0 or later.
 
 # xeusr_has_capability() takes one capability name
 

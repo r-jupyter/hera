@@ -27,7 +27,7 @@ hera moved here from xeus-r, where it was the kernel's own R code
 
 ## Installation
 
-hera needs xeus-r 0.12.0 or later. Install the development version from
+hera needs xeus-r 1.0.0 or later. Install the development version from
 GitHub:
 
 ``` r
@@ -35,12 +35,12 @@ GitHub:
 pak::pak("r-jupyter/hera")
 ```
 
-Kernels before xeus-r 0.12.0 ship their own package named hera, which
+Kernels before xeus-r 1.0.0 ship their own package named hera, which
 they need to run any cell. Do not install this hera into the R library of
 such a kernel: it would replace that package and break the kernel. To use
 both, install this hera into a separate library, for example with
 `pak::pak("r-jupyter/hera", lib = "~/R/hera")`, and use that library only
-with xeus-r 0.12.0 or later. If this hera does replace an older kernel's,
+with xeus-r 1.0.0 or later. If this hera does replace an older kernel's,
 the kernel keeps running and each cell is an error, of name
 `hera_xeusr_too_old`, that says how to recover: update xeus-r, or reinstall
 the version you use.
@@ -135,8 +135,8 @@ if (xeusr_has_capability("comm")) {
 
 | Capability | hera functions | First xeus-r release |
 | --- | --- | --- |
-| `display` | `display()`, `display_data()` | 0.12.0 |
-| `clear_output` | `clear_output()` | 0.12.0 |
-| `text_plain` | `mime_bundle()` | 0.12.0 |
-| `comm` | `comm_*()`, `CommManager` | 0.12.0 |
-| `cell_options` | `cell_options()` | 0.12.0 |
+| `display` | `display()`, `display_data()` | 1.0.0 |
+| `clear_output` | `clear_output()` | 1.0.0 |
+| `text_plain` | `mime_bundle()` | 1.0.0 |
+| `comm` | `comm_*()`, `CommManager` | 1.0.0 |
+| `cell_options` | `cell_options()` | 1.0.0 |

@@ -11,7 +11,7 @@ is_xeusr()
 }
 \description{
 Tests whether the current R session runs in a xeus-r Jupyter kernel that
-provides the API hera uses, from xeus-r 0.12.0. hera's functions forward
+provides the API hera uses, from xeus-r 1.0.0. hera's functions forward
 to the kernel when it does, and fall back otherwise.
 }
 \examples{
