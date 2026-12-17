@@ -18,8 +18,9 @@
 #'   [display()], shows above the error in the cell's output.
 #' * **In order:** handlers are called in the order they were registered.
 #' * **It only observes:** the cell doesn't run, whatever the handlers do.
-#'   An error in a handler is logged by the kernel, and doesn't stop the
-#'   others. A handler must return.
+#'   The restarts established outside a handler aren't available to it, and
+#'   an error or a jump in it stops there: the kernel logs it, and the other
+#'   handlers run.
 #'
 #' In kernels without the `cell_parse_error` capability (see
 #' [xeusr_capabilities()]), and outside a kernel, handlers are never called.
