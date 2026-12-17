@@ -116,7 +116,37 @@ See `vignette("frontends")`.
 cell, with the stack of the error in place, before the kernel reports it:
 what the handler displays shows above the error. A package can explain the
 errors it knows, or offer a way to fix them. Handlers only observe: the
-kernel reports the error whatever they do. Outside a kernel, they are never
+kernel reports the error whatever they do, as the restarts outside a handler
+aren't available to it, and an error or a jump in it stops there. Code R
+can't parse never runs, so its errors never reach them. Outside a kernel,
+they are never called.
+
+### `error_data`: the structure of errors
+
+`error_data()` gives the structure of a condition, as the kernel publishes
+that of uncaught errors for frontend extensions such as
+[jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors): its
+chain of causes, cli's markup, and the frames of the calls that led to it.
+From a handler of `on_uncaught_error()`, the frames are those of the error's
+stack, with where each is in the notebook; for any other condition, those
+of the trace it carries, such as rlang's. A package keeps the last error
+this way:
+
+```{r, eval = FALSE}
+last <- NULL
+on_uncaught_error(function(condition) last <<- error_data(condition))
+```
+
+Outside a kernel, it is an error. The mock gives a simplified structure,
+without cli's markup or frames.
+
+### `cell_parse_error`: code R can't parse
+
+`on_cell_parse_error()` calls a handler for each cell whose code R can't
+parse, complete or not, with R's error and the cell's code, before the
+kernel reports it. A package can explain a mistake it recognises, such as
+code from another language. As for uncaught errors, handlers only observe:
+the cell doesn't run, whatever they do. Outside a kernel, they are never
 called.
 
 ## Testing
