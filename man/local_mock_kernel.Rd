@@ -34,7 +34,9 @@ instead of the kernel's, even in a kernel. Data goes through JSON as in
 xeus-r, so a test sees what a frontend would receive.
 
 It does not run cells, capture plots, or check messages against
-Jupyter's schema.
+Jupyter's schema. \code{\link[=error_data]{error_data()}} gives a simplified structure: the error
+and its causes, with their class, call and message, without cli's markup,
+frames or locations, which only the kernel recovers.
 
 The mock exists for the duration of the test, so it does not see what a
 package does when it loads, such as registering comm targets in

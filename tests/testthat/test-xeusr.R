@@ -85,7 +85,8 @@ test_that("xeusr_capabilities() lists what hera knows and the kernel has", {
       "comm",
       "cell_options",
       "frontend_capabilities",
-      "uncaught_error"
+      "uncaught_error",
+      "error_data"
     )
   )
   expect_false(any(caps$available))
