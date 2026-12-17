@@ -1,0 +1,172 @@
+---
+title: "Frontends: what the notebook supports"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Frontends: what the notebook supports}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Many features of a notebook take two pieces: an R package where the kernel
+runs, and an extension where the frontend runs, JupyterLab for example. The
+R package sends something over a comm, and the extension shows it: a
+notification, an item in the status bar. The two pieces are installed
+separately, often in different environments, and a missing extension fails
+quietly: a status item that never shows.
+
+This article shows how an R package tells what the frontends connected to
+the kernel support, with `frontend_has()`, `frontend_capabilities()` and
+`frontend_on_announce()`, and how the core packages of
+[r-jupyter](https://github.com/r-jupyter) use them. The examples run in
+hera's mock kernel, which plays the frontends.
+
+```{r setup}
+library(hera)
+```
+
+## Frontends announce what they support
+
+A frontend tells the kernel what it supports when it connects, over a comm
+to the `r-jupyter.frontend-capabilities` target that xeus-r registers at
+startup. In JupyterLab, the
+[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+plugin announces for the extensions that register with it: each names the
+protocols it implements, by the name of its comm target or MIME type, with
+their versions. The plugin also announces itself, so that a kernel can tell
+it is there when no extension registered anything.
+
+The protocol knows nothing of R: other kernels can speak it too. It is
+documented in the plugin's
+[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md).
+
+Each connection announces separately: a notebook and a console on the same
+kernel are two connections, and so are two browser pages.
+`frontend_capabilities()` lists what each announced:
+
+```{r}
+local({
+  kernel <- local_mock_kernel()
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = 1L),
+    "r-jupyter.statusbar" = list(protocols = 1L)
+  ))
+
+  str(frontend_capabilities())
+})
+```
+
+Announcements are handled between cells, as all messages from frontends: a
+frontend that connects while a cell runs is known once it has finished.
+
+## Will a frontend show it?
+
+`frontend_has()` tests whether at least one connection announced a
+capability, and, with `protocol`, a version of its protocol:
+
+```{r}
+local({
+  kernel <- local_mock_kernel()
+  kernel$frontend_announce(list("r-jupyter.statusbar" = list(protocols = 1L)))
+
+  c(
+    statusbar = frontend_has("r-jupyter.statusbar"),
+    version_1 = frontend_has("r-jupyter.statusbar", protocol = 1L),
+    version_2 = frontend_has("r-jupyter.statusbar", protocol = 2L),
+    notifications = frontend_has("r-jupyter.notifications")
+  )
+})
+```
+
+A frontend that announces nothing may still show what R sends: it has no
+plugin to say so, as JupyterLab without jupyterlab-frontend-capabilities, or
+it is a headless run, with papermill or nbconvert. So `FALSE` means "no
+frontend said so", not "no frontend will". Packages tell the two apart with
+the plugin's own announcement. This is how
+[jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
+decides whether to send a notification, or signal it as a message, as it
+does outside a kernel:
+
+```{r, eval = FALSE}
+# Whether a frontend may show notifications: one says it does, or none
+# says what it supports.
+notification_shown <- function() {
+  !frontend_has("r-jupyter.frontend-capabilities") ||
+    frontend_has("r-jupyter.notifications", protocol = 1L)
+}
+```
+
+## A frontend that connects later
+
+A frontend that connects after R sent something hasn't seen it: a status
+item created before the page was reloaded, for example.
+`frontend_on_announce()` calls a handler each time a connection announces
+its capabilities, or changes them: when it connects, and when the kernel
+restarts. A package with state sends it again:
+
+```{r}
+local({
+  kernel <- local_mock_kernel()
+  items <- c("Loading data", "Fitting model")
+
+  frontend_on_announce(function(capabilities, connection) {
+    if (!is.null(capabilities[["r-jupyter.statusbar"]])) {
+      cat("Sending", length(items), "items to", connection, "\n")
+    }
+  })
+
+  kernel$frontend_announce(list("r-jupyter.statusbar" = list(protocols = 1L)))
+  kernel$frontend_announce(list("r-jupyter.notifications" = list(protocols = 1L)))
+})
+```
+
+This is how
+[jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar) shows
+its items again: it registers the handler when it loads, and opens the comm
+of each item again for a frontend that says it shows status items. What a
+handler sends over comms reaches every connected frontend.
+
+`frontend_on_announce()` returns a function that stops the handler. An
+error in a handler is logged by the kernel, and doesn't stop the others.
+
+## What works in this notebook
+
+The [jupyter](https://github.com/r-jupyter/jupyter) package attaches the
+core packages of r-jupyter, as tidyverse does its own: hera,
+[jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
+and [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar). It
+knows each feature's two pieces, and reads `frontend_capabilities()` to say
+what works in the notebook: `library(jupyter)` says so in its startup
+message, and `jupyter_sitrep()` details each feature, the capabilities each
+frontend announced with their protocols, and how to install what is
+missing.
+
+| Feature | R package | JupyterLab extension |
+| --- | --- | --- |
+| Errors as panels | the kernel, [xeus-r](https://github.com/jupyter-xeus/xeus-r) | [jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors) |
+| Notifications | [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications) | [jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications) |
+| Items in the status bar | [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar) | [jupyterlab-r-statusbar](https://github.com/r-jupyter/jupyterlab-r-statusbar) |
+
+[jupyterlab-r](https://github.com/r-jupyter/jupyterlab-r) installs the
+extensions, with jupyterlab-frontend-capabilities.
+
+## For your own extension
+
+To be part of this, an extension registers the protocols it implements with
+jupyterlab-frontend-capabilities, under the name of its comm target or MIME
+type, and the R package tests that name with `frontend_has()`. The plugin's
+README shows how, in TypeScript.
+
+## Without the capability
+
+In kernels without the `frontend_capabilities` capability (see
+`xeusr_capabilities()`), and outside a kernel, there are no frontends:
+`frontend_capabilities()` is empty, `frontend_has()` is `FALSE`, and
+handlers are never called. Your code runs the same, which is what the
+pattern of jupyter.notifications above relies on.
+
+See `?frontend_has` for the functions, `vignette("comms")` for comms, and
+`vignette("kernel-api")` for the kernel's capabilities.

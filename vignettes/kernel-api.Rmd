@@ -1,0 +1,142 @@
+---
+title: "The kernel's API: capabilities"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The kernel's API: capabilities}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+hera is the R side of the xeus-r kernel's extension points. It doesn't
+reach into the kernel: it calls the functions the kernel gives R code, its
+API, each of which belongs to a *capability*. This article explains how
+that works, and lists each capability with the hera functions that use it.
+
+```{r setup}
+library(hera)
+```
+
+## How hera talks to the kernel
+
+At startup, the xeus-r kernel attaches an environment to the search path,
+`tools:xeus-r`, with functions named `.xr.api.<name>()`, as RStudio does with
+its `.rs.api.*` functions in `tools:rstudio`. `.xr.api.info()` describes the
+kernel: its xeus-r version, and the capabilities it provides.
+
+A capability is the contract of one or more of these functions: their
+arguments and what they do. **A capability never changes once released.** A
+new contract is a new capability, and the kernel keeps the old one for older
+versions of hera. So hera and xeus-r are updated independently: hera adapts
+to the capabilities the kernel provides, instead of comparing version
+numbers.
+
+Each of hera's functions checks the capability it needs when it is called,
+never when hera is loaded. Without it, or outside a kernel, the function
+falls back to something sensible when there is one, or signals an error
+that says which xeus-r release provides the capability.
+
+## What hera knows
+
+`xeusr_capabilities()` lists the capabilities this version of hera knows,
+what they provide, the functions that use them, and the first xeus-r
+release that provides them:
+
+```{r}
+caps <- xeusr_capabilities()
+knitr::kable(caps[c("capability", "description", "functions", "xeusr")])
+```
+
+In a kernel, its `available` column says which the kernel provides; here,
+outside a kernel, none is. Code that adapts to the kernel tests one with
+`xeusr_has_capability()`:
+
+```{r}
+xeusr_has_capability("comm")
+```
+
+## Each capability
+
+### `display`: the cell's output
+
+`display()` shows an R object in the cell's output with the representations
+`mime_bundle()` makes for it, as the kernel shows the value of a cell.
+`display_data()` publishes representations made elsewhere, named by MIME
+type. Outside a kernel, `display()` prints the object; `display_data()` is
+an error, as there is nowhere to publish.
+
+See `vignette("representations")` for giving a class its own
+representations.
+
+### `clear_output`: clearing the cell's output
+
+`clear_output()` clears the cell's output, for example to redraw an
+animation, with `wait = TRUE` to clear it only when new output comes.
+Outside a kernel, it does nothing.
+
+### `text_plain`: the text of a value
+
+The `text/plain` representation of a value, in `mime_bundle()`, is the text
+the kernel shows for it, so that values print as in the rest of the
+notebook. Without the capability, it is what `print()` writes.
+
+### `comm`: communication with the frontend
+
+The `comm_*()` functions and `CommManager` exchange messages with the
+notebook's frontend, for example with Jupyter widgets: R registers targets
+the frontend opens comms to, or opens comms itself. Outside a kernel, they
+are an error, except `CommManager`, which is `NULL`.
+
+See `vignette("comms")`.
+
+### `cell_options`: options for one cell
+
+`cell_options()` sets options, as `options()` does, until the current cell
+ends: the kernel then restores their previous values. For example,
+`cell_options(jupyter.plot_width = 4)` makes the plots of one cell narrower.
+Outside a cell, it is an error.
+
+### `frontend_capabilities`: what the frontends support
+
+`frontend_capabilities()`, `frontend_has()` and `frontend_on_announce()`
+tell what the frontends connected to the kernel support, as their
+extensions announce it when they connect. A package can tell whether a
+frontend will show what it sends, and send a frontend that connects later
+the state it missed. Outside a kernel, there are no frontends:
+`frontend_has()` is `FALSE`, and handlers are never called.
+
+See `vignette("frontends")`.
+
+### `uncaught_error`: errors that terminate a cell
+
+`on_uncaught_error()` calls a handler for each error that terminates a
+cell, with the stack of the error in place, before the kernel reports it:
+what the handler displays shows above the error. A package can explain the
+errors it knows, or offer a way to fix them. Handlers only observe: the
+kernel reports the error whatever they do. Outside a kernel, they are never
+called.
+
+## Testing
+
+`local_mock_kernel()` provides every capability hera knows, for the rest of
+a test, or those you name: test how your code behaves in a kernel that
+lacks one.
+
+```{r}
+local({
+  local_mock_kernel(capabilities = c("display", "text_plain"))
+  c(
+    display = xeusr_has_capability("display"),
+    comm = xeusr_has_capability("comm")
+  )
+})
+```
+
+## Kernels before the API
+
+The API appeared in xeus-r 1.0.0. Older kernels ship their own package
+named hera, which they need to run any cell: see the README's section on
+installation before installing this hera next to such a kernel.
