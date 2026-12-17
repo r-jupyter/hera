@@ -8,7 +8,10 @@ template:
 
 reference:
   - title: Representations
-    desc: How R objects are shown in notebooks.
+    desc: >
+      How R objects are shown in notebooks. The article
+      [A peacock in your notebook](../articles/representations.html) walks
+      through an example.
     contents:
       - mime_types
   - title: Output
@@ -17,11 +20,15 @@ reference:
       - display
       - display_data
   - title: Comms
-    desc: Communication with the frontend, for example for widgets.
+    desc: >
+      Communication with the frontend, for example for widgets. See the
+      article [Comms: talking to the frontend](../articles/comms.html).
     contents:
       - comms
   - title: Frontends
-    desc: What the frontends connected to the kernel support.
+    desc: >
+      What the frontends connected to the kernel support. See the article
+      [Frontends: what the notebook supports](../articles/frontends.html).
     contents:
       - frontend
   - title: Cells
@@ -34,7 +41,10 @@ reference:
       - error_data
       - on_cell_parse_error
   - title: The kernel
-    desc: Whether code runs in xeus-r, and what the kernel provides.
+    desc: >
+      Whether code runs in xeus-r, and what the kernel provides. See the
+      article [The kernel's API](../articles/kernel-api.html), which lists
+      each capability.
     contents:
       - is_xeusr
       - xeusr_capabilities
@@ -47,3 +57,6 @@ articles:
     navbar: ~
     contents:
       - representations
+      - comms
+      - frontends
+      - kernel-api
