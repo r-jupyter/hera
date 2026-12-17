@@ -12,7 +12,9 @@
 #' xeus-r, so a test sees what a frontend would receive.
 #'
 #' It does not run cells, capture plots, or check messages against
-#' Jupyter's schema.
+#' Jupyter's schema. [error_data()] gives a simplified structure: the error
+#' and its causes, with their class, call and message, without cli's markup,
+#' frames or locations, which only the kernel recovers.
 #'
 #' The mock exists for the duration of the test, so it does not see what a
 #' package does when it loads, such as registering comm targets in
@@ -143,6 +145,9 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$publish(list(type = "clear_output", wait = isTRUE(wait)))
       invisible(NULL)
     }
+  }
+  if ("error_data" %in% capabilities) {
+    api$error_data <- function(cnd) mock_error_data(cnd)
   }
   if ("text_plain" %in% capabilities) {
     # The kernel's text: what print() writes, except for htmlwidgets,
@@ -500,4 +505,33 @@ print.hera_mock_message <- function(x, ...) {
     utils::str(x[[field]])
   }
   invisible(x)
+}
+
+# A simplified version 1 of the kernel's error data: the error and its
+# causes, without cli's markup, frames or locations.
+mock_error_data <- function(cnd) {
+  conditions <- list()
+  current <- cnd
+  while (inherits(current, "condition")) {
+    call <- conditionCall(current)
+    message <- cli::ansi_strip(conditionMessage(current))
+    conditions[[length(conditions) + 1L]] <- list(
+      class = I(class(current)),
+      call = if (is.call(call)) paste(deparse(call), collapse = "\n") else NULL,
+      location = NULL,
+      message = list(list(text = message)),
+      bullets = list(),
+      footer = list()
+    )
+    current <- if (inherits(current, "rlang_error")) current$parent else NULL
+  }
+
+  list(
+    version = 1L,
+    ename = class(cnd)[[1L]],
+    evalue = cli::ansi_strip(conditionMessage(cnd)),
+    conditions = conditions,
+    frames = list(),
+    frames_omitted = 0L
+  )
 }
