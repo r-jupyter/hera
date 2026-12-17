@@ -59,6 +59,10 @@
 #'   those are is the kernel's to decide (see [on_uncaught_error()]). An
 #'   error in a handler is a warning, once they all ran, where the kernel
 #'   logs it.
+#' * `$cell_parse_error(condition, code)`: the kernel can't parse a cell's
+#'   `code`, and the handlers registered with [on_cell_parse_error()] are
+#'   called with `condition`, R's error from [parse()]. An error in a
+#'   handler is a warning, once they all ran, where the kernel logs it.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -178,6 +182,11 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$on_uncaught_error(handler)
     }
   }
+  if ("cell_parse_error" %in% capabilities) {
+    api$on_cell_parse_error <- function(handler) {
+      kernel$on_cell_parse_error(handler)
+    }
+  }
   api
 }
 
@@ -242,21 +251,24 @@ mock_kernel_new <- function() {
     })
   }
   kernel$uncaught_error <- function(condition) {
-    # Failures are warned about once every handler has run, as a warning
-    # can be an error (`options(warn = 2)`) and stop the others.
-    failures <- character()
-    for (handler in error_handlers) {
-      tryCatch(
-        handler(condition),
-        error = function(cnd) {
-          failures <<- c(failures, conditionMessage(cnd))
-        }
-      )
-    }
-    for (failure in failures) {
-      cli::cli_warn("An uncaught error handler failed: {failure}")
-    }
-    invisible(NULL)
+    mock_call_handlers(error_handlers, list(condition), "An uncaught error")
+  }
+  # Handlers of parse errors, in the order they were registered.
+  parse_error_handlers <- list()
+  kernel$on_cell_parse_error <- function(handler) {
+    key <- next_id("p4r5e")
+    parse_error_handlers[[key]] <<- handler
+    invisible(function() {
+      parse_error_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$cell_parse_error <- function(condition, code) {
+    mock_call_handlers(
+      parse_error_handlers,
+      list(condition, code),
+      "A parse error"
+    )
   }
 
   kernel$frontend_disconnect <- function(connection) {
@@ -536,4 +548,23 @@ mock_error_data <- function(cnd) {
     frames = list(),
     frames_omitted = 0L
   )
+}
+
+# Calls each of `handlers` with `args`, as the kernel does: one that fails
+# doesn't stop the others. Failures are warned about once every handler has
+# run, as a warning can be an error (`options(warn = 2)`) and stop the others.
+mock_call_handlers <- function(handlers, args, what) {
+  failures <- character()
+  for (handler in handlers) {
+    tryCatch(
+      do.call(handler, args),
+      error = function(cnd) {
+        failures <<- c(failures, conditionMessage(cnd))
+      }
+    )
+  }
+  for (failure in failures) {
+    cli::cli_warn("{what} handler failed: {failure}")
+  }
+  invisible(NULL)
 }
