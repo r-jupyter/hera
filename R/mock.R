@@ -55,8 +55,10 @@
 #' * `$uncaught_error(condition)`: an error terminates the cell, and the
 #'   handlers registered with [on_uncaught_error()] are called, from where
 #'   the test calls it: called from a calling handler, they see the stack
-#'   of the error. An error in a handler is a warning, where the kernel logs
-#'   it.
+#'   of the error. It plays an error the kernel would report: which errors
+#'   those are is the kernel's to decide (see [on_uncaught_error()]). An
+#'   error in a handler is a warning, once they all ran, where the kernel
+#'   logs it.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'

@@ -12,16 +12,27 @@
 #' registered here instead.
 #'
 #' * **Errors that terminate a cell:** errors from [stop()], and from
-#'   [rlang::abort()] and so from cli, that nothing catches. Not errors
-#'   caught by [try()] or [tryCatch()], nor those from [signalCondition()].
+#'   [rlang::abort()] and so from cli, that nothing catches: those the kernel
+#'   reports. Not:
+#'   - errors caught by [try()] or [tryCatch()];
+#'   - errors from [signalCondition()], which returns;
+#'   - errors that R sends to a restart, with `options(error = browser)` for
+#'     example, or [tryInvokeRestart()];
+#'   - an error raised while an earlier one unwinds, from an [on.exit()]
+#'     cleanup for example: the handlers see the first one only;
+#'   - errors outside a cell, such as in a comm's callback;
+#'   - code that R cannot parse, which never runs.
 #' * **With the stack of the error:** the handler runs before the stack
 #'   unwinds, so [sys.function()] and [sys.call()] see the frames that led
 #'   to the error.
 #' * **Before the error is reported:** what the handler displays, with
 #'   [display()], shows above the error in the cell's output.
+#' * **In order:** handlers are called in the order they were registered.
 #' * **It only observes:** R's error handling goes on after the handlers,
-#'   whatever they do. An error in a handler is logged by the kernel, and
-#'   doesn't stop the others.
+#'   whatever they do. The restarts established outside a handler aren't
+#'   available to it, so it can't recover from the error, and an error or a
+#'   jump in it stops there: the kernel logs it, the other handlers run, and
+#'   the error is reported.
 #'
 #' In kernels without the `uncaught_error` capability (see
 #' [xeusr_capabilities()]), and outside a kernel, handlers are never called.

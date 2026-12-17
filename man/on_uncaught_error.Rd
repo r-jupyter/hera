@@ -24,16 +24,29 @@ kernel's are. The kernel's own global error handler calls the handlers
 registered here instead.
 \itemize{
 \item \strong{Errors that terminate a cell:} errors from \code{\link[=stop]{stop()}}, and from
-\code{\link[rlang:abort]{rlang::abort()}} and so from cli, that nothing catches. Not errors
-caught by \code{\link[=try]{try()}} or \code{\link[=tryCatch]{tryCatch()}}, nor those from \code{\link[=signalCondition]{signalCondition()}}.
+\code{\link[rlang:abort]{rlang::abort()}} and so from cli, that nothing catches: those the kernel
+reports. Not:
+\itemize{
+\item errors caught by \code{\link[=try]{try()}} or \code{\link[=tryCatch]{tryCatch()}};
+\item errors from \code{\link[=signalCondition]{signalCondition()}}, which returns;
+\item errors that R sends to a restart, with \code{options(error = browser)} for
+example, or \code{\link[=tryInvokeRestart]{tryInvokeRestart()}};
+\item an error raised while an earlier one unwinds, from an \code{\link[=on.exit]{on.exit()}}
+cleanup for example: the handlers see the first one only;
+\item errors outside a cell, such as in a comm's callback;
+\item code that R cannot parse, which never runs.
+}
 \item \strong{With the stack of the error:} the handler runs before the stack
 unwinds, so \code{\link[=sys.function]{sys.function()}} and \code{\link[=sys.call]{sys.call()}} see the frames that led
 to the error.
 \item \strong{Before the error is reported:} what the handler displays, with
 \code{\link[=display]{display()}}, shows above the error in the cell's output.
+\item \strong{In order:} handlers are called in the order they were registered.
 \item \strong{It only observes:} R's error handling goes on after the handlers,
-whatever they do. An error in a handler is logged by the kernel, and
-doesn't stop the others.
+whatever they do. The restarts established outside a handler aren't
+available to it, so it can't recover from the error, and an error or a
+jump in it stops there: the kernel logs it, the other handlers run, and
+the error is reported.
 }
 
 In kernels without the \code{uncaught_error} capability (see
