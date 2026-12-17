@@ -235,15 +235,19 @@ mock_kernel_new <- function() {
     })
   }
   kernel$uncaught_error <- function(condition) {
+    # Failures are warned about once every handler has run, as a warning
+    # can be an error (`options(warn = 2)`) and stop the others.
+    failures <- character()
     for (handler in error_handlers) {
       tryCatch(
         handler(condition),
         error = function(cnd) {
-          cli::cli_warn(
-            "An uncaught error handler failed: {conditionMessage(cnd)}"
-          )
+          failures <<- c(failures, conditionMessage(cnd))
         }
       )
+    }
+    for (failure in failures) {
+      cli::cli_warn("An uncaught error handler failed: {failure}")
     }
     invisible(NULL)
   }

@@ -48,6 +48,18 @@ test_that("a failing handler is a warning, and the others run", {
   expect_true(called)
 })
 
+test_that("the others run when warnings are errors", {
+  withr::local_options(warn = 2)
+  kernel <- local_mock_kernel()
+  seen <- NULL
+  on_uncaught_error(function(cnd) stop("boom"))
+  on_uncaught_error(function(cnd) seen <<- cnd)
+
+  cnd <- simpleError("x")
+  expect_error(kernel$uncaught_error(cnd), "boom")
+  expect_identical(seen, cnd)
+})
+
 test_that("without the capability, or a kernel, handlers are never called", {
   stop_handler <- on_uncaught_error(function(cnd) NULL)
   expect_null(stop_handler())
