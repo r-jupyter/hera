@@ -5,6 +5,12 @@
   and its frames. From a handler of `on_uncaught_error()`, the frames are
   the calls that led to the error, with where each is in the notebook. The
   kernel's `error_data` capability (jupyter-xeus/xeus-r#357).
+
+* `on_cell_parse_error()` calls a handler for each cell whose code R can't
+  parse, with R's error and the code, before the kernel reports it: the
+  kernel's `cell_parse_error` capability. Such code never runs, so its
+  errors never reach `on_uncaught_error()`. `local_mock_kernel()` plays them
+  with `$cell_parse_error()`.
 * `on_uncaught_error()` calls a handler for each error that terminates a
   cell, with the stack of the error, before the kernel reports it: the
   kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). Packages

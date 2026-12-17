@@ -82,6 +82,10 @@ of the error. It plays an error the kernel would report: which errors
 those are is the kernel's to decide (see \code{\link[=on_uncaught_error]{on_uncaught_error()}}). An
 error in a handler is a warning, once they all ran, where the kernel
 logs it.
+\item \verb{$cell_parse_error(condition, code)}: the kernel can't parse a cell's
+\code{code}, and the handlers registered with \code{\link[=on_cell_parse_error]{on_cell_parse_error()}} are
+called with \code{condition}, R's error from \code{\link[=parse]{parse()}}. An error in a
+handler is a warning, once they all ran, where the kernel logs it.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }
