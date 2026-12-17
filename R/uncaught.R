@@ -28,13 +28,11 @@
 #' * **Before the error is reported:** what the handler displays, with
 #'   [display()], shows above the error in the cell's output.
 #' * **In order:** handlers are called in the order they were registered.
-#' * **It only observes:** R's error handling goes on after the handlers.
-#'   An error in a handler is logged by the kernel, and doesn't stop the
-#'   others.
-#' * **A handler must return.** One that leaves otherwise, by invoking a
-#'   restart for example, leaves R's error handling too: the handlers after
-#'   it don't run, and the kernel doesn't report the error. The kernel logs
-#'   it.
+#' * **It only observes:** R's error handling goes on after the handlers,
+#'   whatever they do. The restarts established outside a handler aren't
+#'   available to it, so it can't recover from the error, and an error or a
+#'   jump in it stops there: the kernel logs it, the other handlers run, and
+#'   the error is reported.
 #'
 #' In kernels without the `uncaught_error` capability (see
 #' [xeusr_capabilities()]), and outside a kernel, handlers are never called.
