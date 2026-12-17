@@ -27,6 +27,10 @@ reference:
   - title: Cells
     contents:
       - cell_options
+  - title: Errors
+    desc: The errors that terminate a cell.
+    contents:
+      - on_uncaught_error
   - title: The kernel
     desc: Whether code runs in xeus-r, and what the kernel provides.
     contents:

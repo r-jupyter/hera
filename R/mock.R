@@ -50,6 +50,11 @@
 #'   Returns the connection's id, invisibly.
 #' * `$frontend_disconnect(connection)`: a connection goes away, and with it
 #'   what it announced.
+#' * `$uncaught_error(condition)`: an error terminates the cell, and the
+#'   handlers registered with [on_uncaught_error()] are called, from where
+#'   the test calls it: called from a calling handler, they see the stack
+#'   of the error. An error in a handler is a warning, where the kernel logs
+#'   it.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -161,6 +166,11 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$frontend_on_announce(handler)
     }
   }
+  if ("uncaught_error" %in% capabilities) {
+    api$on_uncaught_error <- function(handler) {
+      kernel$on_uncaught_error(handler)
+    }
+  }
   api
 }
 
@@ -214,6 +224,34 @@ mock_kernel_new <- function() {
     }
     invisible(connection)
   }
+  # Handlers of uncaught errors, in the order they were registered.
+  error_handlers <- list()
+  kernel$on_uncaught_error <- function(handler) {
+    key <- next_id("3rr0")
+    error_handlers[[key]] <<- handler
+    invisible(function() {
+      error_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$uncaught_error <- function(condition) {
+    # Failures are warned about once every handler has run, as a warning
+    # can be an error (`options(warn = 2)`) and stop the others.
+    failures <- character()
+    for (handler in error_handlers) {
+      tryCatch(
+        handler(condition),
+        error = function(cnd) {
+          failures <<- c(failures, conditionMessage(cnd))
+        }
+      )
+    }
+    for (failure in failures) {
+      cli::cli_warn("An uncaught error handler failed: {failure}")
+    }
+    invisible(NULL)
+  }
+
   kernel$frontend_disconnect <- function(connection) {
     frontends[[connection]] <<- NULL
     invisible(NULL)

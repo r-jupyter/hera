@@ -116,7 +116,8 @@ xeusr_capability_table <- data.frame(
     "text_plain",
     "comm",
     "cell_options",
-    "frontend_capabilities"
+    "frontend_capabilities",
+    "uncaught_error"
   ),
   description = c(
     "Publish display data in the cell's output.",
@@ -124,7 +125,8 @@ xeusr_capability_table <- data.frame(
     "The text the kernel shows for a value.",
     "Comms with the frontend, through the kernel's comm manager.",
     "Options for the current cell.",
-    "What the connected frontends announce they support."
+    "What the connected frontends announce they support.",
+    "Handlers of the errors that terminate a cell."
   ),
   functions = c(
     "display(), display_data()",
@@ -132,7 +134,8 @@ xeusr_capability_table <- data.frame(
     "mime_bundle()",
     "comm_*(), CommManager",
     "cell_options()",
-    "frontend_*()"
+    "frontend_*()",
+    "on_uncaught_error()"
   ),
   xeusr = "1.0.0"
 )

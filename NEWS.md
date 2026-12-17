@@ -1,5 +1,10 @@
 # hera 1.0.0
 
+* `on_uncaught_error()` calls a handler for each error that terminates a
+  cell, with the stack of the error, before the kernel reports it: the
+  kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). Packages
+  can't add global calling handlers while a cell runs. `local_mock_kernel()`
+  plays errors with `$uncaught_error()`.
 * `frontend_capabilities()`, `frontend_has()` and `frontend_on_announce()`
   tell what the frontends connected to the kernel support, as they announce
   it over the `r-jupyter.frontend-capabilities` comm, the kernel's
