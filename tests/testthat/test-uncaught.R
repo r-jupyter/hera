@@ -73,14 +73,61 @@ test_that("the handler must be a function", {
   expect_snapshot(on_uncaught_error("stop"), error = TRUE)
 })
 
+test_that("with class, handlers get only the errors of those classes", {
+  kernel <- local_mock_kernel()
+  seen <- list()
+  on_uncaught_error(
+    function(cnd) seen <<- c(seen, list(cnd)),
+    class = c("a_error", "b_error")
+  )
+
+  a <- errorCondition("a", class = "a_error")
+  b <- errorCondition("b", class = "b_error")
+  kernel$uncaught_error(a)
+  kernel$uncaught_error(simpleError("other"))
+  kernel$uncaught_error(b)
+
+  expect_identical(seen, list(a, b))
+})
+
+test_that("handlers of a class can be stopped", {
+  kernel <- local_mock_kernel()
+  called <- FALSE
+  stop_handler <- on_uncaught_error(
+    function(cnd) called <<- TRUE,
+    class = "a_error"
+  )
+
+  stop_handler()
+  kernel$uncaught_error(errorCondition("a", class = "a_error"))
+
+  expect_false(called)
+})
+
+test_that("handlers of a class see the stack of the error", {
+  kernel <- local_mock_kernel()
+  functions <- NULL
+  on_uncaught_error(
+    function(cnd) functions <<- lapply(seq_len(sys.nframe()), sys.function),
+    class = "simpleError"
+  )
+  failing <- function() stop("deep")
+
+  try(
+    withCallingHandlers(failing(), error = kernel$uncaught_error),
+    silent = TRUE
+  )
+
+  expect_true(any(vapply(functions, identical, logical(1), failing)))
+})
+
 test_that("handlers can tell the errors of code R can't parse", {
   kernel <- local_mock_kernel()
   seen <- NULL
-  on_uncaught_error(function(condition) {
-    if (inherits(condition, "xeusr_parse_error")) {
-      seen <<- condition$code
-    }
-  })
+  on_uncaught_error(
+    function(condition) seen <<- condition$code,
+    class = "xeusr_parse_error"
+  )
 
   # As the kernel signals it.
   kernel$uncaught_error(errorCondition(
@@ -88,6 +135,15 @@ test_that("handlers can tell the errors of code R can't parse", {
     class = "xeusr_parse_error",
     code = "1 +* 2"
   ))
+  kernel$uncaught_error(simpleError("boom"))
 
   expect_identical(seen, "1 +* 2")
+})
+
+test_that("class must be NULL or classes", {
+  expect_snapshot(error = TRUE, {
+    on_uncaught_error(identity, class = 1)
+    on_uncaught_error(identity, class = character())
+    on_uncaught_error(identity, class = NA_character_)
+  })
 })
