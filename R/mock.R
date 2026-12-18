@@ -57,8 +57,9 @@
 #'   the test calls it: called from a calling handler, they see the stack
 #'   of the error. It plays an error the kernel would report: which errors
 #'   those are is the kernel's to decide (see [on_uncaught_error()]). An
-#'   error in a handler is a warning, once they all ran, where the kernel
-#'   logs it.
+#'   error in a handler, or a jump to the `abort` restart, is a warning, once
+#'   they all ran, where the kernel logs it: the other handlers run. Unlike
+#'   the kernel, the mock doesn't hide the restarts the test establishes.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -527,18 +528,31 @@ mock_error_data <- function(cnd) {
 # Calls each of `handlers` with `args`, as the kernel does: one that fails
 # doesn't stop the others. Failures are warned about once every handler has
 # run, as a warning can be an error (`options(warn = 2)`) and stop the others.
+# Calls each handler with `args`, so that it can only observe, as the kernel
+# does: an error in it, or a jump to the abort restart, stops there, and the
+# others run. What failed is a warning, once they all ran, where the kernel
+# logs it. Unlike the kernel, which hides them, the restarts that the test
+# establishes are available to the handlers.
 mock_call_handlers <- function(handlers, args, what) {
   failures <- character()
   for (handler in handlers) {
-    tryCatch(
-      do.call(handler, args),
-      error = function(cnd) {
-        failures <<- c(failures, conditionMessage(cnd))
+    withRestarts(
+      tryCatch(
+        do.call(handler, args),
+        error = function(cnd) {
+          failures <<- c(
+            failures,
+            sprintf("%s handler failed: %s", what, conditionMessage(cnd))
+          )
+        }
+      ),
+      abort = function() {
+        failures <<- c(failures, sprintf("%s handler did not return", what))
       }
     )
   }
   for (failure in failures) {
-    cli::cli_warn("{what} handler failed: {failure}")
+    cli::cli_warn("{failure}")
   }
   invisible(NULL)
 }

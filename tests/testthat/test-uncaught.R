@@ -60,6 +60,17 @@ test_that("the others run when warnings are errors", {
   expect_identical(seen, cnd)
 })
 
+test_that("a handler that aborts is a warning, and the others run", {
+  kernel <- local_mock_kernel()
+  seen <- NULL
+  on_uncaught_error(function(cnd) invokeRestart("abort"))
+  on_uncaught_error(function(cnd) seen <<- cnd)
+
+  cnd <- simpleError("x")
+  expect_warning(kernel$uncaught_error(cnd), "did not return")
+  expect_identical(seen, cnd)
+})
+
 test_that("without the capability, or a kernel, handlers are never called", {
   stop_handler <- on_uncaught_error(function(cnd) NULL)
   expect_null(stop_handler())

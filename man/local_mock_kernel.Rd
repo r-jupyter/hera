@@ -80,8 +80,9 @@ handlers registered with \code{\link[=on_uncaught_error]{on_uncaught_error()}} a
 the test calls it: called from a calling handler, they see the stack
 of the error. It plays an error the kernel would report: which errors
 those are is the kernel's to decide (see \code{\link[=on_uncaught_error]{on_uncaught_error()}}). An
-error in a handler is a warning, once they all ran, where the kernel
-logs it.
+error in a handler, or a jump to the \code{abort} restart, is a warning, once
+they all ran, where the kernel logs it: the other handlers run. Unlike
+the kernel, the mock doesn't hide the restarts the test establishes.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }
