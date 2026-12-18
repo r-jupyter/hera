@@ -121,10 +121,11 @@ test_that("handlers of a class see the stack of the error", {
   expect_true(any(vapply(functions, identical, logical(1), failing)))
 })
 
-# Errors of code R can't parse, with the fields the kernel gives them.
-parse_error <- function(code, line, column, reason, incomplete = FALSE) {
+# Errors of code R can't parse, as the kernel gives them: R's message from
+# parse() and the fields it keeps.
+parse_error <- function(code, message, line, column, reason, incomplete) {
   errorCondition(
-    paste0("cell-1.R:", line, ":", column, ": ", reason),
+    message,
     class = "xeusr_parse_error",
     call = NULL,
     code = code,
@@ -144,22 +145,41 @@ test_that("handlers can ask for the errors of code R can't parse", {
     class = "xeusr_parse_error"
   )
 
-  wrong <- parse_error("1 +* 2", 1L, 4L, "unexpected '*'")
+  wrong <- parse_error(
+    "1 +* 2",
+    "cell-1.R:1:4: unexpected '*'\n1: 1 +*\n       ^",
+    1L,
+    4L,
+    "unexpected '*'",
+    FALSE
+  )
   incomplete <- parse_error(
     "f(",
+    "cell-1.R:2:0: unexpected end of input\n1: f(\n   ^",
     2L,
     0L,
     "unexpected end of input",
-    incomplete = TRUE
+    TRUE
+  )
+  string <- parse_error(
+    "x <- \"abc",
+    "cell-1.R:1:6: unexpected INCOMPLETE_STRING\n1: x <- \"abc\n         ^",
+    1L,
+    6L,
+    "unexpected INCOMPLETE_STRING",
+    TRUE
   )
   kernel$uncaught_error(wrong)
   kernel$uncaught_error(simpleError("boom"))
   kernel$uncaught_error(incomplete)
+  kernel$uncaught_error(string)
 
   # They reach the handler whole.
-  expect_identical(seen, list(wrong, incomplete))
-  expect_false(seen[[1L]]$incomplete)
-  expect_true(seen[[2L]]$incomplete)
+  expect_identical(seen, list(wrong, incomplete, string))
+  expect_identical(
+    vapply(seen, function(cnd) cnd$incomplete, logical(1)),
+    c(FALSE, TRUE, TRUE)
+  )
 })
 
 test_that("class must be NULL or classes", {

@@ -27,12 +27,16 @@
 #'   keeps what happened, in these fields:
 #'   - `code`: the cell's code.
 #'   - `filename`: the cell's source file, as `"cell-3.R"`.
-#'   - `line`, `column`: where R's parser stopped, as integers, or
-#'     `NA_integer_` when R's message doesn't say. For incomplete code, the
-#'     line after the last one, and column 0.
-#'   - `reason`: what R's parser found there, as `"unexpected '*'"` or
-#'     `"unexpected end of input"`.
-#'   - `incomplete`: `TRUE` when the code is only incomplete, as `f(`.
+#'   - `line`, `column`: where R's parser reports the error, as integers,
+#'     or `NA_integer_` when R's message doesn't say. For an unexpected end
+#'     of input, the line after the last one, and column 0; for an
+#'     unterminated string, where the string starts.
+#'   - `reason`: what R's parser found there, as `"unexpected '*'"`,
+#'     `"unexpected INCOMPLETE_STRING"` or `"repeated formal argument 'x'"`.
+#'     It is R's text, in the language of the session: to recognise a
+#'     mistake, look at `code` rather than at `reason`.
+#'   - `incomplete`: `TRUE` when the code is only incomplete, as `f(` or an
+#'     unterminated string.
 #' * **With the stack of the error:** the handler runs before the stack
 #'   unwinds, so [sys.function()] and [sys.call()] see the frames that led
 #'   to the error.
