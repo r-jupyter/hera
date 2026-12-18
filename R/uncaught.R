@@ -2,9 +2,9 @@
 #'
 #' @description
 #' `on_uncaught_error()` calls `handler(condition)` for each error that
-#' terminates a cell, as the kernel reports it. A package can show more
-#' about the errors it knows, such as a way to fix them, in the cell's
-#' output.
+#' terminates a cell, as the kernel reports it, or for those of the classes
+#' in `class`. A package can show more about the errors it knows, such as a
+#' way to fix them, in the cell's output.
 #'
 #' A package can't add global calling handlers of its own while a cell runs:
 #' [globalCallingHandlers()] refuses while handlers are on the stack, as the
@@ -42,6 +42,9 @@
 #'   to the error.
 #' * **Before the error is reported:** what the handler displays, with
 #'   [display()], shows above the error in the cell's output.
+#' * **Of the classes it asks for:** with `class`, the handler is called
+#'   only for the errors that inherit from one of them, as [inherits()]
+#'   tells.
 #' * **In order:** handlers are called in the order they were registered.
 #' * **It only observes:** R's error handling goes on after the handlers,
 #'   whatever they do. The restarts established outside a handler aren't
@@ -53,37 +56,65 @@
 #' [xeusr_capabilities()]), and outside a kernel, handlers are never called.
 #'
 #' @param handler A function of the error condition.
+#' @param class `NULL`, for every error, or a character vector of classes:
+#'   the handler is called for the errors that inherit from one of them.
 #'
 #' @returns A function without arguments that stops the handler, invisibly.
 #'
 #' @examples
-#' stop_handler <- on_uncaught_error(function(condition) {
-#'   if (inherits(condition, "my_package_error")) {
-#'     display("How to fix it")
-#'   }
-#' })
+#' stop_handler <- on_uncaught_error(
+#'   function(condition) display("How to fix it"),
+#'   class = "my_package_error"
+#' )
 #' stop_handler()
 #'
 #' # Explain a syntax error.
-#' stop_handler <- on_uncaught_error(function(condition) {
-#'   if (
-#'     inherits(condition, "xeusr_parse_error") &&
-#'       grepl("|>", condition$code, fixed = TRUE)
-#'   ) {
-#'     display("The native pipe needs a function call on its right.")
-#'   }
-#' })
+#' stop_handler <- on_uncaught_error(
+#'   function(condition) {
+#'     if (grepl("|>", condition$code, fixed = TRUE)) {
+#'       display("The native pipe needs a function call on its right.")
+#'     }
+#'   },
+#'   class = "xeusr_parse_error"
+#' )
 #' stop_handler()
 #'
 #' @export
-on_uncaught_error <- function(handler) {
+on_uncaught_error <- function(handler, class = NULL) {
   if (!is.function(handler)) {
     cli::cli_abort(
       "{.arg handler} must be a function, not {.obj_type_friendly {handler}}."
     )
   }
+  if (
+    !is.null(class) &&
+      (!is.character(class) || length(class) == 0L || anyNA(class))
+  ) {
+    cli::cli_abort(
+      "{.arg class} must be {.code NULL} or a non-empty character vector without missing values, not {.obj_type_friendly {class}}."
+    )
+  }
   if (!xeusr_has_capability("uncaught_error")) {
     return(invisible(function() invisible(NULL)))
   }
-  xeusr_api("on_uncaught_error", "uncaught_error")(handler)
+  xeusr_api("on_uncaught_error", "uncaught_error")(
+    uncaught_handler(handler, class)
+  )
+}
+
+# `handler`, called only for the conditions that inherit from one of
+# `class`, or `handler` itself for every condition. The kernel's API takes
+# one handler for every uncaught error: hera filters them.
+uncaught_handler <- function(handler, class = NULL) {
+  if (is.null(class)) {
+    return(handler)
+  }
+  force(handler)
+  force(class)
+  function(condition) {
+    if (inherits(condition, class)) {
+      handler(condition)
+    }
+    invisible(NULL)
+  }
 }

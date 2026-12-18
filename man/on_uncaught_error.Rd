@@ -4,19 +4,22 @@
 \alias{on_uncaught_error}
 \title{Observe uncaught errors}
 \usage{
-on_uncaught_error(handler)
+on_uncaught_error(handler, class = NULL)
 }
 \arguments{
 \item{handler}{A function of the error condition.}
+
+\item{class}{\code{NULL}, for every error, or a character vector of classes:
+the handler is called for the errors that inherit from one of them.}
 }
 \value{
 A function without arguments that stops the handler, invisibly.
 }
 \description{
 \code{on_uncaught_error()} calls \code{handler(condition)} for each error that
-terminates a cell, as the kernel reports it. A package can show more
-about the errors it knows, such as a way to fix them, in the cell's
-output.
+terminates a cell, as the kernel reports it, or for those of the classes
+in \code{class}. A package can show more about the errors it knows, such as a
+way to fix them, in the cell's output.
 
 A package can't add global calling handlers of its own while a cell runs:
 \code{\link[=globalCallingHandlers]{globalCallingHandlers()}} refuses while handlers are on the stack, as the
@@ -58,6 +61,9 @@ unwinds, so \code{\link[=sys.function]{sys.function()}} and \code{\link[=sys.cal
 to the error.
 \item \strong{Before the error is reported:} what the handler displays, with
 \code{\link[=display]{display()}}, shows above the error in the cell's output.
+\item \strong{Of the classes it asks for:} with \code{class}, the handler is called
+only for the errors that inherit from one of them, as \code{\link[=inherits]{inherits()}}
+tells.
 \item \strong{In order:} handlers are called in the order they were registered.
 \item \strong{It only observes:} R's error handling goes on after the handlers,
 whatever they do. The restarts established outside a handler aren't
@@ -70,22 +76,21 @@ In kernels without the \code{uncaught_error} capability (see
 \code{\link[=xeusr_capabilities]{xeusr_capabilities()}}), and outside a kernel, handlers are never called.
 }
 \examples{
-stop_handler <- on_uncaught_error(function(condition) {
-  if (inherits(condition, "my_package_error")) {
-    display("How to fix it")
-  }
-})
+stop_handler <- on_uncaught_error(
+  function(condition) display("How to fix it"),
+  class = "my_package_error"
+)
 stop_handler()
 
 # Explain a syntax error.
-stop_handler <- on_uncaught_error(function(condition) {
-  if (
-    inherits(condition, "xeusr_parse_error") &&
-      grepl("|>", condition$code, fixed = TRUE)
-  ) {
-    display("The native pipe needs a function call on its right.")
-  }
-})
+stop_handler <- on_uncaught_error(
+  function(condition) {
+    if (grepl("|>", condition$code, fixed = TRUE)) {
+      display("The native pipe needs a function call on its right.")
+    }
+  },
+  class = "xeusr_parse_error"
+)
 stop_handler()
 
 }

@@ -8,7 +8,8 @@
 
 * `on_uncaught_error()` calls a handler for each error that terminates a
   cell, with the stack of the error, before the kernel reports it: the
-  kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). Code R
+  kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). With
+  `class`, a handler gets only the errors of those classes. Code R
   can't parse ends its cell with an error of class `xeusr_parse_error`,
   which keeps the code and where R's parser stopped. Packages
   can't add global calling handlers while a cell runs. `local_mock_kernel()`

@@ -115,15 +115,24 @@ See `vignette("frontends")`.
 `on_uncaught_error()` calls a handler for each error that terminates a
 cell, with the stack of the error in place, before the kernel reports it:
 what the handler displays shows above the error. A package can explain the
-errors it knows, or offer a way to fix them. Handlers only observe: the
+errors it knows, or offer a way to fix them: with `class`, a handler gets
+only the errors of those classes. Handlers only observe: the
 kernel reports the error whatever they do, as the restarts outside a handler
 aren't available to it, and an error or a jump in it stops there. Code R
 can't parse ends its cell with an error of class `xeusr_parse_error`, which
 keeps the cell's `code` and `filename`, the `line` and `column` where R's
 parser stopped, what it found there as `reason`, and whether the code is
 only `incomplete` (see `on_uncaught_error()`): a package can explain a
-mistake it recognises, such as code from another language. Outside a
-kernel, they are never called.
+mistake it recognises, such as code from another language.
+
+```{r, eval = FALSE}
+on_uncaught_error(
+  function(condition) display("This looks like Python."),
+  class = "xeusr_parse_error"
+)
+```
+
+Outside a kernel, handlers are never called.
 
 ### `error_data`: the structure of errors
 
