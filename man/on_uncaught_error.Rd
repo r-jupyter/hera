@@ -42,12 +42,16 @@ keeps what happened, in these fields:
 \itemize{
 \item \code{code}: the cell's code.
 \item \code{filename}: the cell's source file, as \code{"cell-3.R"}.
-\item \code{line}, \code{column}: where R's parser stopped, as integers, or
-\code{NA_integer_} when R's message doesn't say. For incomplete code, the
-line after the last one, and column 0.
-\item \code{reason}: what R's parser found there, as \code{"unexpected '*'"} or
-\code{"unexpected end of input"}.
-\item \code{incomplete}: \code{TRUE} when the code is only incomplete, as \verb{f(}.
+\item \code{line}, \code{column}: where R's parser reports the error, as integers,
+or \code{NA_integer_} when R's message doesn't say. For an unexpected end
+of input, the line after the last one, and column 0; for an
+unterminated string, where the string starts.
+\item \code{reason}: what R's parser found there, as \code{"unexpected '*'"},
+\code{"unexpected INCOMPLETE_STRING"} or \code{"repeated formal argument 'x'"}.
+It is R's text, in the language of the session: to recognise a
+mistake, look at \code{code} rather than at \code{reason}.
+\item \code{incomplete}: \code{TRUE} when the code is only incomplete, as \verb{f(} or an
+unterminated string.
 }
 \item \strong{With the stack of the error:} the handler runs before the stack
 unwinds, so \code{\link[=sys.function]{sys.function()}} and \code{\link[=sys.call]{sys.call()}} see the frames that led
