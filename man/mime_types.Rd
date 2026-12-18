@@ -34,9 +34,9 @@ leaves out the others.
 }
 
 The default methods represent objects as \code{text/plain}: the text the
-kernel shows for them, or what \code{print()} writes outside a kernel.
-htmltools tags are also represented as \code{text/html}, a standalone page
-shown isolated in the notebook.
+kernel shows for them, or what \code{print()} writes outside a kernel. hera
+represents no class itself: packages do, for their own classes or those
+of other packages, as jupyter.htmlwidgets does for htmlwidgets.
 }
 \section{Methods for your classes}{
 

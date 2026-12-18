@@ -25,7 +25,6 @@ Imports:
 URL: https://r-jupyter.github.io/hera/, https://github.com/r-jupyter/hera
 BugReports: https://github.com/r-jupyter/hera/issues
 Suggests:
-    base64enc,
     htmltools,
     jsonlite,
     knitr,
