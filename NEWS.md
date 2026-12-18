@@ -40,8 +40,10 @@
 * `mime_bundle()` and `mime_types()` represent R objects in notebooks, and
   packages register methods for their classes, listing hera in `Suggests`
   (#2). Objects are shown as text as the kernel shows them, or as `print()`
-  writes them outside a kernel. htmltools tags are standalone HTML pages.
-  The article `vignette("representations")` walks through an example.
+  writes them outside a kernel. hera represents no class itself: htmltools
+  tags are their HTML source, as text, until a package represents them
+  (r-jupyter/roadmap#23). The article `vignette("representations")` walks
+  through an example.
 * hera has a website, https://r-jupyter.github.io/hera/, with its reference
   grouped by topic (#13).
 * `display()` shows an object in the cell's output, and prints it outside a
