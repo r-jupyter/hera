@@ -120,9 +120,10 @@ only the errors of those classes. Handlers only observe: the
 kernel reports the error whatever they do, as the restarts outside a handler
 aren't available to it, and an error or a jump in it stops there. Code R
 can't parse ends its cell with an error of class `xeusr_parse_error`, which
-keeps the cell's `code`, and the `line`, `column` and `reason` of R's
-parser: a package can explain a mistake it recognises, such as code from
-another language.
+keeps the cell's `code` and `filename`, the `line` and `column` where R's
+parser stopped, what it found there as `reason`, and whether the code is
+only `incomplete` (see `on_uncaught_error()`): a package can explain a
+mistake it recognises, such as code from another language.
 
 ```{r, eval = FALSE}
 on_uncaught_error(

@@ -22,11 +22,17 @@
 #'     cleanup for example: the handlers see the first one only;
 #'   - errors outside a cell, such as in a comm's callback.
 #' * **Code R can't parse:** its cell ends with an error of class
-#'   `xeusr_parse_error`, whose message is R's error from [parse()]. It
-#'   keeps what happened: the cell's `code`, the `line` and `column` where
-#'   R's parser stopped, what it found there as `reason`, such as
-#'   `"unexpected '*'"`, and whether the code is only `incomplete`, such as
-#'   `f(`. As in R's console, global calling handlers see it too.
+#'   `xeusr_parse_error`, without a call, whose message is R's error from
+#'   [parse()]. As in R's console, global calling handlers see it too. It
+#'   keeps what happened, in these fields:
+#'   - `code`: the cell's code.
+#'   - `filename`: the cell's source file, as `"cell-3.R"`.
+#'   - `line`, `column`: where R's parser stopped, as integers, or
+#'     `NA_integer_` when R's message doesn't say. For incomplete code, the
+#'     line after the last one, and column 0.
+#'   - `reason`: what R's parser found there, as `"unexpected '*'"` or
+#'     `"unexpected end of input"`.
+#'   - `incomplete`: `TRUE` when the code is only incomplete, as `f(`.
 #' * **With the stack of the error:** the handler runs before the stack
 #'   unwinds, so [sys.function()] and [sys.call()] see the frames that led
 #'   to the error.
