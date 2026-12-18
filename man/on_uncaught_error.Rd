@@ -36,11 +36,19 @@ cleanup for example: the handlers see the first one only;
 \item errors outside a cell, such as in a comm's callback.
 }
 \item \strong{Code R can't parse:} its cell ends with an error of class
-\code{xeusr_parse_error}, whose message is R's error from \code{\link[=parse]{parse()}}. It
-keeps what happened: the cell's \code{code}, the \code{line} and \code{column} where
-R's parser stopped, what it found there as \code{reason}, such as
-\code{"unexpected '*'"}, and whether the code is only \code{incomplete}, such as
-\verb{f(}. As in R's console, global calling handlers see it too.
+\code{xeusr_parse_error}, without a call, whose message is R's error from
+\code{\link[=parse]{parse()}}. As in R's console, global calling handlers see it too. It
+keeps what happened, in these fields:
+\itemize{
+\item \code{code}: the cell's code.
+\item \code{filename}: the cell's source file, as \code{"cell-3.R"}.
+\item \code{line}, \code{column}: where R's parser stopped, as integers, or
+\code{NA_integer_} when R's message doesn't say. For incomplete code, the
+line after the last one, and column 0.
+\item \code{reason}: what R's parser found there, as \code{"unexpected '*'"} or
+\code{"unexpected end of input"}.
+\item \code{incomplete}: \code{TRUE} when the code is only incomplete, as \verb{f(}.
+}
 \item \strong{With the stack of the error:} the handler runs before the stack
 unwinds, so \code{\link[=sys.function]{sys.function()}} and \code{\link[=sys.call]{sys.call()}} see the frames that led
 to the error.

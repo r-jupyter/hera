@@ -73,21 +73,44 @@ test_that("the handler must be a function", {
   expect_snapshot(on_uncaught_error("stop"), error = TRUE)
 })
 
+# Errors of code R can't parse, with the fields the kernel gives them.
+parse_error <- function(code, line, column, reason, incomplete = FALSE) {
+  errorCondition(
+    paste0("cell-1.R:", line, ":", column, ": ", reason),
+    class = "xeusr_parse_error",
+    call = NULL,
+    code = code,
+    filename = "cell-1.R",
+    line = line,
+    column = column,
+    reason = reason,
+    incomplete = incomplete
+  )
+}
+
 test_that("handlers can tell the errors of code R can't parse", {
   kernel <- local_mock_kernel()
-  seen <- NULL
+  seen <- list()
   on_uncaught_error(function(condition) {
     if (inherits(condition, "xeusr_parse_error")) {
-      seen <<- condition$code
+      seen <<- c(seen, list(condition))
     }
   })
 
-  # As the kernel signals it.
-  kernel$uncaught_error(errorCondition(
-    "cell-1.R:1:4: unexpected '*'",
-    class = "xeusr_parse_error",
-    code = "1 +* 2"
-  ))
+  wrong <- parse_error("1 +* 2", 1L, 4L, "unexpected '*'")
+  incomplete <- parse_error(
+    "f(",
+    2L,
+    0L,
+    "unexpected end of input",
+    incomplete = TRUE
+  )
+  kernel$uncaught_error(wrong)
+  kernel$uncaught_error(simpleError("boom"))
+  kernel$uncaught_error(incomplete)
 
-  expect_identical(seen, "1 +* 2")
+  # They reach the handler whole.
+  expect_identical(seen, list(wrong, incomplete))
+  expect_false(seen[[1L]]$incomplete)
+  expect_true(seen[[2L]]$incomplete)
 })
