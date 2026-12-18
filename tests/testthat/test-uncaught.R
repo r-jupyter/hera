@@ -60,6 +60,17 @@ test_that("the others run when warnings are errors", {
   expect_identical(seen, cnd)
 })
 
+test_that("a handler that aborts is a warning, and the others run", {
+  kernel <- local_mock_kernel()
+  seen <- NULL
+  on_uncaught_error(function(cnd) invokeRestart("abort"))
+  on_uncaught_error(function(cnd) seen <<- cnd)
+
+  cnd <- simpleError("x")
+  expect_warning(kernel$uncaught_error(cnd), "did not return")
+  expect_identical(seen, cnd)
+})
+
 test_that("without the capability, or a kernel, handlers are never called", {
   stop_handler <- on_uncaught_error(function(cnd) NULL)
   expect_null(stop_handler())
@@ -71,4 +82,66 @@ test_that("without the capability, or a kernel, handlers are never called", {
 
 test_that("the handler must be a function", {
   expect_snapshot(on_uncaught_error("stop"), error = TRUE)
+})
+
+# Errors of code R can't parse, as the kernel gives them: R's message from
+# parse() and the fields it keeps.
+parse_error <- function(code, message, line, column, reason, incomplete) {
+  errorCondition(
+    message,
+    class = "xeusr_parse_error",
+    call = NULL,
+    code = code,
+    filename = "cell-1.R",
+    line = line,
+    column = column,
+    reason = reason,
+    incomplete = incomplete
+  )
+}
+
+test_that("handlers can tell the errors of code R can't parse", {
+  kernel <- local_mock_kernel()
+  seen <- list()
+  on_uncaught_error(function(condition) {
+    if (inherits(condition, "xeusr_parse_error")) {
+      seen <<- c(seen, list(condition))
+    }
+  })
+
+  wrong <- parse_error(
+    "1 +* 2",
+    "cell-1.R:1:4: unexpected '*'\n1: 1 +*\n       ^",
+    1L,
+    4L,
+    "unexpected '*'",
+    FALSE
+  )
+  incomplete <- parse_error(
+    "f(",
+    "cell-1.R:2:0: unexpected end of input\n1: f(\n   ^",
+    2L,
+    0L,
+    "unexpected end of input",
+    TRUE
+  )
+  string <- parse_error(
+    "x <- \"abc",
+    "cell-1.R:1:6: unexpected INCOMPLETE_STRING\n1: x <- \"abc\n         ^",
+    1L,
+    6L,
+    "unexpected INCOMPLETE_STRING",
+    TRUE
+  )
+  kernel$uncaught_error(wrong)
+  kernel$uncaught_error(simpleError("boom"))
+  kernel$uncaught_error(incomplete)
+  kernel$uncaught_error(string)
+
+  # They reach the handler whole.
+  expect_identical(seen, list(wrong, incomplete, string))
+  expect_identical(
+    vapply(seen, function(cnd) cnd$incomplete, logical(1)),
+    c(FALSE, TRUE, TRUE)
+  )
 })

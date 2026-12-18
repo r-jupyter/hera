@@ -20,8 +20,23 @@
 #'     example, or [tryInvokeRestart()];
 #'   - an error raised while an earlier one unwinds, from an [on.exit()]
 #'     cleanup for example: the handlers see the first one only;
-#'   - errors outside a cell, such as in a comm's callback;
-#'   - code that R cannot parse, which never runs.
+#'   - errors outside a cell, such as in a comm's callback.
+#' * **Code R can't parse:** its cell ends with an error of class
+#'   `xeusr_parse_error`, without a call, whose message is R's error from
+#'   [parse()]. As in R's console, global calling handlers see it too. It
+#'   keeps what happened, in these fields:
+#'   - `code`: the cell's code.
+#'   - `filename`: the cell's source file, as `"cell-3.R"`.
+#'   - `line`, `column`: where R's parser reports the error, as integers,
+#'     or `NA_integer_` when R's message doesn't say. For an unexpected end
+#'     of input, the line after the last one, and column 0; for an
+#'     unterminated string, where the string starts.
+#'   - `reason`: what R's parser found there, as `"unexpected '*'"`,
+#'     `"unexpected INCOMPLETE_STRING"` or `"repeated formal argument 'x'"`.
+#'     It is R's text, in the language of the session: to recognise a
+#'     mistake, look at `code` rather than at `reason`.
+#'   - `incomplete`: `TRUE` when the code is only incomplete, as `f(` or an
+#'     unterminated string.
 #' * **With the stack of the error:** the handler runs before the stack
 #'   unwinds, so [sys.function()] and [sys.call()] see the frames that led
 #'   to the error.
@@ -45,6 +60,17 @@
 #' stop_handler <- on_uncaught_error(function(condition) {
 #'   if (inherits(condition, "my_package_error")) {
 #'     display("How to fix it")
+#'   }
+#' })
+#' stop_handler()
+#'
+#' # Explain a syntax error.
+#' stop_handler <- on_uncaught_error(function(condition) {
+#'   if (
+#'     inherits(condition, "xeusr_parse_error") &&
+#'       grepl("|>", condition$code, fixed = TRUE)
+#'   ) {
+#'     display("The native pipe needs a function call on its right.")
 #'   }
 #' })
 #' stop_handler()
