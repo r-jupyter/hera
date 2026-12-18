@@ -72,3 +72,22 @@ test_that("without the capability, or a kernel, handlers are never called", {
 test_that("the handler must be a function", {
   expect_snapshot(on_uncaught_error("stop"), error = TRUE)
 })
+
+test_that("handlers can tell the errors of code R can't parse", {
+  kernel <- local_mock_kernel()
+  seen <- NULL
+  on_uncaught_error(function(condition) {
+    if (inherits(condition, "xeusr_parse_error")) {
+      seen <<- condition$code
+    }
+  })
+
+  # As the kernel signals it.
+  kernel$uncaught_error(errorCondition(
+    "cell-1.R:1:4: unexpected '*'",
+    class = "xeusr_parse_error",
+    code = "1 +* 2"
+  ))
+
+  expect_identical(seen, "1 +* 2")
+})

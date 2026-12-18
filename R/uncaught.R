@@ -20,8 +20,13 @@
 #'     example, or [tryInvokeRestart()];
 #'   - an error raised while an earlier one unwinds, from an [on.exit()]
 #'     cleanup for example: the handlers see the first one only;
-#'   - errors outside a cell, such as in a comm's callback;
-#'   - code that R cannot parse, which never runs.
+#'   - errors outside a cell, such as in a comm's callback.
+#' * **Code R can't parse:** its cell ends with an error of class
+#'   `xeusr_parse_error`, whose message is R's error from [parse()]. It
+#'   keeps what happened: the cell's `code`, the `line` and `column` where
+#'   R's parser stopped, what it found there as `reason`, such as
+#'   `"unexpected '*'"`, and whether the code is only `incomplete`, such as
+#'   `f(`. As in R's console, global calling handlers see it too.
 #' * **With the stack of the error:** the handler runs before the stack
 #'   unwinds, so [sys.function()] and [sys.call()] see the frames that led
 #'   to the error.
@@ -45,6 +50,17 @@
 #' stop_handler <- on_uncaught_error(function(condition) {
 #'   if (inherits(condition, "my_package_error")) {
 #'     display("How to fix it")
+#'   }
+#' })
+#' stop_handler()
+#'
+#' # Explain a syntax error.
+#' stop_handler <- on_uncaught_error(function(condition) {
+#'   if (
+#'     inherits(condition, "xeusr_parse_error") &&
+#'       grepl("|>", condition$code, fixed = TRUE)
+#'   ) {
+#'     display("The native pipe needs a function call on its right.")
 #'   }
 #' })
 #' stop_handler()

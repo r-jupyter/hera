@@ -6,14 +6,11 @@
   the calls that led to the error, with where each is in the notebook. The
   kernel's `error_data` capability (jupyter-xeus/xeus-r#357).
 
-* `on_cell_parse_error()` calls a handler for each cell whose code R can't
-  parse, with R's error and the code, before the kernel reports it: the
-  kernel's `cell_parse_error` capability. Such code never runs, so its
-  errors never reach `on_uncaught_error()`. `local_mock_kernel()` plays them
-  with `$cell_parse_error()`.
 * `on_uncaught_error()` calls a handler for each error that terminates a
   cell, with the stack of the error, before the kernel reports it: the
-  kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). Packages
+  kernel's `uncaught_error` capability (jupyter-xeus/xeus-r#359). Code R
+  can't parse ends its cell with an error of class `xeusr_parse_error`,
+  which keeps the code and where R's parser stopped. Packages
   can't add global calling handlers while a cell runs. `local_mock_kernel()`
   plays errors with `$uncaught_error()`.
 * `frontend_capabilities()`, `frontend_has()` and `frontend_on_announce()`

@@ -33,9 +33,14 @@ reports. Not:
 example, or \code{\link[=tryInvokeRestart]{tryInvokeRestart()}};
 \item an error raised while an earlier one unwinds, from an \code{\link[=on.exit]{on.exit()}}
 cleanup for example: the handlers see the first one only;
-\item errors outside a cell, such as in a comm's callback;
-\item code that R cannot parse, which never runs.
+\item errors outside a cell, such as in a comm's callback.
 }
+\item \strong{Code R can't parse:} its cell ends with an error of class
+\code{xeusr_parse_error}, whose message is R's error from \code{\link[=parse]{parse()}}. It
+keeps what happened: the cell's \code{code}, the \code{line} and \code{column} where
+R's parser stopped, what it found there as \code{reason}, such as
+\code{"unexpected '*'"}, and whether the code is only \code{incomplete}, such as
+\verb{f(}. As in R's console, global calling handlers see it too.
 \item \strong{With the stack of the error:} the handler runs before the stack
 unwinds, so \code{\link[=sys.function]{sys.function()}} and \code{\link[=sys.call]{sys.call()}} see the frames that led
 to the error.
@@ -56,6 +61,17 @@ In kernels without the \code{uncaught_error} capability (see
 stop_handler <- on_uncaught_error(function(condition) {
   if (inherits(condition, "my_package_error")) {
     display("How to fix it")
+  }
+})
+stop_handler()
+
+# Explain a syntax error.
+stop_handler <- on_uncaught_error(function(condition) {
+  if (
+    inherits(condition, "xeusr_parse_error") &&
+      grepl("|>", condition$code, fixed = TRUE)
+  ) {
+    display("The native pipe needs a function call on its right.")
   }
 })
 stop_handler()
