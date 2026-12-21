@@ -1,5 +1,12 @@
 # hera 1.0.0
 
+* `xeusr_log()` writes to the kernel's log rather than to the notebook: its
+  standard error, which the Jupyter server shows, and the file
+  `JUPYTER_LOGFILE` names, at a level, up to the kernel's
+  `options(xeusr.log_level = )`. The kernel's `log` capability
+  (jupyter-xeus/xeus-r#62). `local_mock_kernel()` keeps what is written:
+  `$logs()`.
+
 * `error_data()` gives the structure of a condition, as the kernel publishes
   that of uncaught errors for frontend extensions: its causes, cli's markup
   and its frames. From a handler of `on_uncaught_error()`, the frames are

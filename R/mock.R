@@ -28,6 +28,9 @@
 #'   list with a `type`: `"display_data"`, with `data` and `metadata`, or
 #'   `"clear_output"`, with `wait`. Data and metadata are as a frontend
 #'   receives them, parsed from JSON.
+#' * `$logs()`: what was written to the kernel's log with [xeusr_log()], in
+#'   order, each a list with the `level` and the `message`. The mock writes
+#'   messages of every level.
 #' * `$comms(target_name = NULL)`: the comms of one target, or all of them,
 #'   whether R or the frontend created them. Each comm has the interface
 #'   described in [comms].
@@ -174,6 +177,10 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$frontend_on_announce(handler)
     }
   }
+  if ("log" %in% capabilities) {
+    api$log <- function(level, message) kernel$log(level, message)
+    api$log_enabled <- function(level) TRUE
+  }
   if ("uncaught_error" %in% capabilities) {
     api$on_uncaught_error <- function(handler) {
       kernel$on_uncaught_error(handler)
@@ -255,6 +262,17 @@ mock_kernel_new <- function() {
     outputs[[length(outputs) + 1L]] <<- output
   }
   kernel$outputs <- function() outputs
+
+  # What was written to the kernel's log, in order.
+  logs <- list()
+  kernel$log <- function(level, message) {
+    logs[[length(logs) + 1L]] <<- list(
+      level = level,
+      message = paste(message, collapse = "\n")
+    )
+    invisible(TRUE)
+  }
+  kernel$logs <- function() logs
 
   kernel$cell_options <- function(...) {
     old <- options(...)
