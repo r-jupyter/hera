@@ -157,7 +157,7 @@ without cli's markup or frames.
 
 `xeusr_log()` writes a message to the kernel's log, not to the notebook: its
 standard error, which the terminal of the Jupyter server shows, and the file
-`JUPYTER_LOGFILE` names. A message is written if its level is within the
+`XEUS_R_LOG_FILE` names. A message is written if its level is within the
 kernel's, `options(xeusr.log_level = )`, the `XEUS_R_LOG_LEVEL` environment
 variable or `"warning"`; above it, the message isn't built.
 

@@ -2,7 +2,7 @@
 
 * `xeusr_log()` writes to the kernel's log rather than to the notebook: its
   standard error, which the Jupyter server shows, and the file
-  `JUPYTER_LOGFILE` names, at a level, up to the kernel's
+  `XEUS_R_LOG_FILE` names, at a level, up to the kernel's
   `options(xeusr.log_level = )`. The kernel's `log` capability
   (jupyter-xeus/xeus-r#62). `local_mock_kernel()` keeps what is written:
   `$logs()`.

@@ -5,7 +5,7 @@
 #' to the notebook: what a package wants its developers, or whoever runs
 #' the Jupyter server, to find when something goes wrong, without showing
 #' it to the user. The kernel's log is its standard error, which the
-#' terminal of the Jupyter server shows, and the file the `JUPYTER_LOGFILE`
+#' terminal of the Jupyter server shows, and the file the `XEUS_R_LOG_FILE`
 #' environment variable names; in JupyterLite, the browser's console.
 #'
 #' The message is written if its level is within the kernel's log level:
