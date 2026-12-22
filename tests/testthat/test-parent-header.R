@@ -42,3 +42,22 @@ test_that("parent_header() needs the capability", {
   local_mock_kernel(capabilities = "display")
   expect_error(parent_header(), class = "hera_xeusr_unsupported")
 })
+
+test_that("with_parent_header() runs code for another request", {
+  kernel <- local_mock_kernel()
+  cell <- parent_header()
+  seen <- NULL
+  comm_register_target("target", function(comm, message) {
+    value <- with_parent_header(cell, {
+      seen$inside <<- parent_header()
+      "value"
+    })
+    seen$value <<- value
+    try(with_parent_header(cell, stop("boom")), silent = TRUE)
+    seen$after <<- parent_header()
+  })
+  kernel$frontend_open("target")
+  expect_identical(seen$inside, cell)
+  expect_identical(seen$value, "value")
+  expect_identical(seen$after$msg_type, "comm_open")
+})

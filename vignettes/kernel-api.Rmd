@@ -180,7 +180,18 @@ can route that output: jupyter.widgets' `Output()` gives the frontend its
 parent_header()$msg_id
 ```
 
-Outside a kernel, it is an error. In the mock, all cells are one request, and
+No cell sent the message that calls a comm's handler, so what the handler
+prints, displays or raises doesn't show in the notebook. Keep the header of
+a cell, and run the handler's code with it:
+
+```{r, eval = FALSE}
+cell <- parent_header()
+comm$on_message(function(message) {
+  with_parent_header(cell, cat("In the output of the cell"))
+})
+```
+
+Outside a kernel, they are errors. In the mock, all cells are one request, and
 each message from the frontend is its own.
 
 ## Testing

@@ -2,13 +2,23 @@
 % Please edit documentation in R/parent-header.R
 \name{parent_header}
 \alias{parent_header}
+\alias{with_parent_header}
 \title{The request the kernel is handling}
 \usage{
 parent_header()
+
+with_parent_header(header, code)
+}
+\arguments{
+\item{header}{A header, from \code{parent_header()}.}
+
+\item{code}{Code to run.}
 }
 \value{
-A named list, with at least \code{msg_id} and \code{msg_type}. An empty
-list before the kernel's first request.
+\code{parent_header()}: a named list, with at least \code{msg_id} and
+\code{msg_type}. An empty list before the kernel's first request.
+
+\code{with_parent_header()}: the value of \code{code}.
 }
 \description{
 \code{parent_header()} gives the header of the Jupyter message that the kernel
@@ -19,12 +29,22 @@ What R publishes meanwhile, its text, displays and errors, has that
 message as parent. A frontend can route it from there: output widgets, for
 example, take the output whose parent has the \code{msg_id} they are given.
 
-It needs a kernel with the \code{parent_header} capability (see
+\code{with_parent_header()} runs code whose output belongs to another request,
+whose header \code{parent_header()} gave earlier. No cell sent the message that
+calls a comm's handler, so JupyterLab doesn't show in the notebook what
+the handler prints, displays or raises: with the header of a cell that
+ran, it shows in that cell's output.
+
+They need a kernel with the \code{parent_header} capability (see
 \code{\link[=xeusr_capabilities]{xeusr_capabilities()}}): elsewhere, it is an error.
 }
 \examples{
 if (xeusr_has_capability("parent_header")) {
-  parent_header()$msg_id
+  cell <- parent_header()
+  comm_register_target("hello", function(comm, message) {
+    # In the output of this cell
+    with_parent_header(cell, cat("Hello from the frontend"))
+  })
 }
 
 }

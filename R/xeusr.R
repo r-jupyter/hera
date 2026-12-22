@@ -144,7 +144,7 @@ xeusr_capability_table <- data.frame(
     "on_uncaught_error()",
     "error_data()",
     "xeusr_log()",
-    "parent_header()"
+    "parent_header(), with_parent_header()"
   ),
   xeusr = "1.0.0"
 )

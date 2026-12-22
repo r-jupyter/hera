@@ -182,6 +182,9 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
   }
   if ("parent_header" %in% capabilities) {
     api$parent_header <- function() kernel$parent_header()
+    api$with_parent_header <- function(header, code) {
+      kernel$with_parent_header(header, code)
+    }
   }
   if ("log" %in% capabilities) {
     api$log <- function(level, message) kernel$log(level, message)
@@ -365,6 +368,12 @@ mock_kernel_new <- function() {
     msg_type = "execute_request"
   )
   kernel$parent_header <- function() parent_header
+  kernel$with_parent_header <- function(header, code) {
+    previous <- parent_header
+    parent_header <<- header
+    on.exit(parent_header <<- previous)
+    force(code)
+  }
   handle <- function(handler, message, type = "comm_msg") {
     message$header$msg_type <- type
     previous <- parent_header
