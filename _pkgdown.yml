@@ -34,6 +34,7 @@ reference:
   - title: Cells
     contents:
       - cell_options
+      - parent_header
   - title: Errors
     desc: The errors that terminate a cell.
     contents:

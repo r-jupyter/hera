@@ -1,5 +1,10 @@
 # hera 1.0.0
 
+* `parent_header()` gives the header of the request the kernel is handling,
+  the cell's or, in a comm's handler, the comm message's. Output widgets
+  need it to capture what R publishes. The kernel's `parent_header`
+  capability.
+
 * `xeusr_log()` writes to the kernel's log rather than to the notebook: its
   standard error, which the Jupyter server shows, and the file
   `XEUS_R_LOG_FILE` names, at a level, up to the kernel's

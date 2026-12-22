@@ -31,6 +31,9 @@
 #' * `$logs()`: what was written to the kernel's log with [xeusr_log()], in
 #'   order, each a list with the `level` and the `message`. The mock writes
 #'   messages of every level.
+#' * `$parent_header()`: the header of the request being handled, as
+#'   [parent_header()] gives it: a cell's, always the same one, or that of
+#'   the frontend's message while R handles it.
 #' * `$comms(target_name = NULL)`: the comms of one target, or all of them,
 #'   whether R or the frontend created them. Each comm has the interface
 #'   described in [comms].
@@ -176,6 +179,9 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
     api$frontend_on_announce <- function(handler) {
       kernel$frontend_on_announce(handler)
     }
+  }
+  if ("parent_header" %in% capabilities) {
+    api$parent_header <- function() kernel$parent_header()
   }
   if ("log" %in% capabilities) {
     api$log <- function(level, message) kernel$log(level, message)
@@ -352,6 +358,21 @@ mock_kernel_new <- function() {
     lapply(open, function(comm) c(target_name = comm$target_name))
   }
 
+  # The request being handled: the cell's, or the comm message a handler was
+  # called for.
+  parent_header <- list(
+    msg_id = sprintf("3xec%028d", 0L),
+    msg_type = "execute_request"
+  )
+  kernel$parent_header <- function() parent_header
+  handle <- function(handler, message, type = "comm_msg") {
+    message$header$msg_type <- type
+    previous <- parent_header
+    parent_header <<- message$header
+    on.exit(parent_header <<- previous)
+    handler(message)
+  }
+
   kernel$comms <- function(target_name = NULL) {
     if (is.null(target_name)) {
       return(unname(comms))
@@ -371,7 +392,11 @@ mock_kernel_new <- function() {
       cli::cli_abort("No comm target {.val {target_name}} is registered.")
     }
     comm <- new_comm(target_name)
-    callback(comm, mock_message(comm, next_id("0msg"), data, metadata))
+    handle(
+      function(message) callback(comm, message),
+      mock_message(comm, next_id("0msg"), data, metadata),
+      type = "comm_open"
+    )
     invisible(comm)
   }
   kernel$frontend_send <- function(
@@ -382,13 +407,10 @@ mock_kernel_new <- function() {
   ) {
     comm <- comms[[mock_comm_id(comm)]]
     if (!is.null(comm$message_handler)) {
-      comm$message_handler(mock_message(
-        comm,
-        next_id("0msg"),
-        data,
-        metadata,
-        buffers
-      ))
+      handle(
+        comm$message_handler,
+        mock_message(comm, next_id("0msg"), data, metadata, buffers)
+      )
     }
     invisible(NULL)
   }
@@ -400,7 +422,11 @@ mock_kernel_new <- function() {
     }
     comm$closed <- TRUE
     if (!is.null(comm$close_handler)) {
-      comm$close_handler(mock_message(comm, next_id("0msg"), data, metadata))
+      handle(
+        comm$close_handler,
+        mock_message(comm, next_id("0msg"), data, metadata),
+        type = "comm_close"
+      )
     }
     invisible(NULL)
   }
