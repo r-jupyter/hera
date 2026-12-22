@@ -9,7 +9,8 @@ display(obj, ..., mimetypes = mime_types(obj))
 \arguments{
 \item{obj}{An R object to display.}
 
-\item{...}{Named metadata entries for the display message.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Named metadata
+entries for the display message.}
 
 \item{mimetypes}{MIME types to represent \code{obj} as. Types it cannot be
 represented as are left out.}
