@@ -26,6 +26,7 @@
 * hera moves to its own repository, as a package for extending the xeus-r
   kernel. The kernel's own R code stays in xeus-r, and the kernel works
   without hera (jupyter-xeus/xeus-r#314).
+* hera needs R 4.6.0 or later, as xeus-r does (jupyter-xeus/xeus-r#379).
 * hera calls the xeus-r kernel through the capabilities the kernel lists in
   the API it attaches as `tools:xeus-r` (#1), so that hera and xeus-r are
   updated independently. Each function checks the capability it needs when
