@@ -6,6 +6,11 @@ template:
   package: jupyter.pkgdown
   bootstrap: 5
 
+# The site of the last release at the root, and that of the development
+# version, such as 1.0.0.9000, in dev/.
+development:
+  mode: auto
+
 reference:
   - title: Representations
     desc: >
