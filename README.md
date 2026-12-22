@@ -1,7 +1,7 @@
 # hera <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-CMD-check](https://github.com/r-jupyter/hera/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/hera/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
@@ -27,8 +27,7 @@ hera moved here from xeus-r, where it was the kernel's own R code
 
 ## Installation
 
-hera needs xeus-r 1.0.0 or later. Install the development version from
-GitHub:
+hera needs xeus-r 1.0.0 or later. Install it from GitHub:
 
 ``` r
 # install.packages("pak")
@@ -145,3 +144,8 @@ if (xeusr_has_capability("comm")) {
 | `text_plain` | `mime_bundle()` | 1.0.0 |
 | `comm` | `comm_*()`, `CommManager` | 1.0.0 |
 | `cell_options` | `cell_options()` | 1.0.0 |
+| `frontend_capabilities` | `frontend_capabilities()`, `frontend_has()`, `frontend_on_announce()` | 1.0.0 |
+| `uncaught_error` | `on_uncaught_error()` | 1.0.0 |
+| `error_data` | `error_data()` | 1.0.0 |
+| `log` | `xeusr_log()` | 1.0.0 |
+| `parent_header` | `parent_header()`, `with_parent_header()` | 1.0.0 |

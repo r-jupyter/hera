@@ -39,7 +39,8 @@
 #'   described in [comms].
 #' * `$sent(comm)`: the messages R sent through `comm`, in order, each a
 #'   list with a `type`, `"open"`, `"send"` or `"close"`, and `data`,
-#'   `metadata` and `buffers`, as a frontend receives them.
+#'   `metadata` and `buffers`, as a frontend receives them: without data or
+#'   metadata, an empty named list, from `{}`.
 #' * `$frontend_open(target_name, data = NULL, metadata = NULL)`: the
 #'   frontend opens a comm to `target_name`, whose callback, registered with
 #'   [comm_register_target()], R calls. Returns the comm, invisibly.
@@ -315,7 +316,14 @@ mock_kernel_new <- function() {
     id <- comm$id
     sent[[id]][[length(sent[[id]]) + 1L]] <<- list(
       type = type,
-      data = mock_json(mock_to_json(data, null = "null")),
+      # Without data, the kernel sends {}, not null.
+      data = mock_json(
+        if (is.null(data)) {
+          mock_json_object(data)
+        } else {
+          mock_to_json(data, null = "null")
+        }
+      ),
       metadata = mock_json(mock_json_object(metadata)),
       buffers = buffers
     )

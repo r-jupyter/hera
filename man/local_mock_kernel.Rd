@@ -62,7 +62,8 @@ whether R or the frontend created them. Each comm has the interface
 described in \link{comms}.
 \item \verb{$sent(comm)}: the messages R sent through \code{comm}, in order, each a
 list with a \code{type}, \code{"open"}, \code{"send"} or \code{"close"}, and \code{data},
-\code{metadata} and \code{buffers}, as a frontend receives them.
+\code{metadata} and \code{buffers}, as a frontend receives them: without data or
+metadata, an empty named list, from \code{{}}.
 \item \verb{$frontend_open(target_name, data = NULL, metadata = NULL)}: the
 frontend opens a comm to \code{target_name}, whose callback, registered with
 \code{\link[=comm_register_target]{comm_register_target()}}, R calls. Returns the comm, invisibly.
