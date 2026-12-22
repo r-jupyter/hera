@@ -6,6 +6,7 @@
   `options(xeusr.log_level = )`. The kernel's `log` capability
   (jupyter-xeus/xeus-r#62). `local_mock_kernel()` keeps what is written:
   `$logs()`.
+* `display()` splices metadata from a list with `!!!`.
 
 * `error_data()` gives the structure of a condition, as the kernel publishes
   that of uncaught errors for frontend extensions: its causes, cli's markup
