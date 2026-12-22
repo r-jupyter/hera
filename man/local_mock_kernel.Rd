@@ -51,6 +51,9 @@ for example when a widget is first shown, and call it in the test.
 list with a \code{type}: \code{"display_data"}, with \code{data} and \code{metadata}, or
 \code{"clear_output"}, with \code{wait}. Data and metadata are as a frontend
 receives them, parsed from JSON.
+\item \verb{$logs()}: what was written to the kernel's log with \code{\link[=xeusr_log]{xeusr_log()}}, in
+order, each a list with the \code{level} and the \code{message}. The mock writes
+messages of every level.
 \item \verb{$comms(target_name = NULL)}: the comms of one target, or all of them,
 whether R or the frontend created them. Each comm has the interface
 described in \link{comms}.

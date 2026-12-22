@@ -39,6 +39,9 @@ reference:
     contents:
       - on_uncaught_error
       - error_data
+  - title: Logging
+    contents:
+      - xeusr_log
   - title: The kernel
     desc: >
       Whether code runs in xeus-r, and what the kernel provides. See the
