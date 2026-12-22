@@ -1,3 +1,5 @@
+# hera (development version)
+
 # hera 1.0.0
 
 hera is now the package for extending the xeus-r kernel. It has its own
