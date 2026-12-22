@@ -119,7 +119,8 @@ xeusr_capability_table <- data.frame(
     "frontend_capabilities",
     "uncaught_error",
     "error_data",
-    "log"
+    "log",
+    "parent_header"
   ),
   description = c(
     "Publish display data in the cell's output.",
@@ -130,7 +131,8 @@ xeusr_capability_table <- data.frame(
     "What the connected frontends announce they support.",
     "Handlers of the errors that terminate a cell.",
     "The structure of errors, as frontend extensions get it.",
-    "The kernel's log, for messages that are not the notebook's."
+    "The kernel's log, for messages that are not the notebook's.",
+    "The request being handled, the parent of what is published."
   ),
   functions = c(
     "display(), display_data()",
@@ -141,7 +143,8 @@ xeusr_capability_table <- data.frame(
     "frontend_*()",
     "on_uncaught_error()",
     "error_data()",
-    "xeusr_log()"
+    "xeusr_log()",
+    "parent_header(), with_parent_header()"
   ),
   xeusr = "1.0.0"
 )

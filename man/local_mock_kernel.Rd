@@ -54,6 +54,9 @@ receives them, parsed from JSON.
 \item \verb{$logs()}: what was written to the kernel's log with \code{\link[=xeusr_log]{xeusr_log()}}, in
 order, each a list with the \code{level} and the \code{message}. The mock writes
 messages of every level.
+\item \verb{$parent_header()}: the header of the request being handled, as
+\code{\link[=parent_header]{parent_header()}} gives it: a cell's, always the same one, or that of
+the frontend's message while R handles it.
 \item \verb{$comms(target_name = NULL)}: the comms of one target, or all of them,
 whether R or the frontend created them. Each comm has the interface
 described in \link{comms}.

@@ -168,6 +168,32 @@ xeusr_log("Can't reach {.url {url}}, retrying.", level = "warning")
 Outside a kernel, nothing is written. The mock keeps the messages of every
 level: `kernel$logs()`.
 
+### `parent_header`: the request being handled
+
+`parent_header()` gives the header of the message the kernel is handling:
+the `execute_request` of a cell or, in a comm's handler, the `comm_msg` that
+called it. It is the parent of all that R publishes meanwhile, so a frontend
+can route that output: jupyter.widgets' `Output()` gives the frontend its
+`msg_id` to capture it.
+
+```{r, eval = FALSE}
+parent_header()$msg_id
+```
+
+No cell sent the message that calls a comm's handler, so what the handler
+prints, displays or raises doesn't show in the notebook. Keep the header of
+a cell, and run the handler's code with it:
+
+```{r, eval = FALSE}
+cell <- parent_header()
+comm$on_message(function(message) {
+  with_parent_header(cell, cat("In the output of the cell"))
+})
+```
+
+Outside a kernel, they are errors. In the mock, all cells are one request, and
+each message from the frontend is its own.
+
 ## Testing
 
 `local_mock_kernel()` provides every capability hera knows, for the rest of
