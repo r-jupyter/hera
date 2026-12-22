@@ -34,6 +34,15 @@ test_that("display() publishes the object's MIME bundle", {
   expect_identical(sent$displayed[[1L]]$metadata$note, "displayed")
 })
 
+test_that("display() splices metadata", {
+  sent <- local_display_kernel()
+  display(letters[1:3], !!!list(note = "displayed"), other = 1)
+
+  metadata <- sent$displayed[[1L]]$metadata
+  expect_identical(metadata$note, "displayed")
+  expect_identical(metadata$other, 1)
+})
+
 test_that("display() uses methods registered for the object's class", {
   sent <- local_display_kernel()
   x <- structure(1, class = "hera_test_shown")

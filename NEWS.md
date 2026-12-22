@@ -1,5 +1,7 @@
 # hera 1.0.0
 
+* `display()` splices metadata from a list with `!!!`.
+
 * `error_data()` gives the structure of a condition, as the kernel publishes
   that of uncaught errors for frontend extensions: its causes, cli's markup
   and its frames. From a handler of `on_uncaught_error()`, the frames are

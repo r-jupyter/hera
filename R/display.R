@@ -13,7 +13,8 @@
 #' deprecations.
 #'
 #' @param obj An R object to display.
-#' @param ... Named metadata entries for the display message.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Named metadata
+#'   entries for the display message.
 #' @param mimetypes MIME types to represent `obj` as. Types it cannot be
 #'   represented as are left out.
 #'
@@ -34,7 +35,7 @@ display <- function(obj, ..., mimetypes = mime_types(obj)) {
 
   bundle <- mime_bundle(obj, mimetypes = mimetypes)
 
-  metadata <- list(...)
+  metadata <- rlang::list2(...)
   if (length(metadata)) {
     bundle$metadata <- utils::modifyList(as.list(bundle$metadata), metadata)
   }
