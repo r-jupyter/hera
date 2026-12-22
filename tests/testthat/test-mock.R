@@ -125,9 +125,26 @@ test_that("comms that R creates are recorded with what R sends", {
   expect_identical(sent[[1]]$data, list(version = 1L))
   expect_identical(sent[[1]]$buffers, list(as.raw(1:3)))
   expect_identical(sent[[2]]$type, "close")
-  expect_null(sent[[2]]$data)
+  expect_identical(sent[[2]]$data, structure(list(), names = character()))
   expect_error(comm$send(buffers = list("not raw")))
   expect_snapshot(print(comm))
+})
+
+test_that("comm messages without data have an empty object, as in the kernel", {
+  kernel <- local_mock_kernel()
+  empty <- structure(list(), names = character())
+
+  comm <- comm_new("widget")
+  comm$open()
+  comm$send()
+  comm$send(list(a = NULL))
+  comm$close()
+
+  sent <- kernel$sent(comm)
+  expect_identical(sent[[1]]$data, empty)
+  expect_identical(sent[[2]]$data, empty)
+  expect_identical(sent[[3]]$data, list(a = NULL))
+  expect_identical(sent[[4]]$data, empty)
 })
 
 test_that("the frontend cannot open a comm to an unknown target", {
