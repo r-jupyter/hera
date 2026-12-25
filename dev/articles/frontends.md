@@ -9,10 +9,10 @@ extension fails quietly: a status item that never shows.
 
 This article shows how an R package tells what the frontends connected
 to the kernel support, with
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md),
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md),
+[`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md)
 and
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md),
+[`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md),
 and how the core packages of [r-jupyter](https://github.com/r-jupyter)
 use them. The examples run in hera’s mock kernel, which plays the
 frontends.
@@ -39,7 +39,7 @@ documented in the plugin’s
 
 Each connection announces separately: a notebook and a console on the
 same kernel are two connections, and so are two browser pages.
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md)
 lists what each announced:
 
 ``` r
@@ -67,7 +67,7 @@ finished.
 
 ## Will a frontend show it?
 
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md)
 tests whether at least one connection announced a capability, and, with
 `protocol`, a version of its protocol:
 
@@ -112,7 +112,7 @@ notification_shown <- function() {
 
 A frontend that connects after R sent something hasn’t seen it: a status
 item created before the page was reloaded, for example.
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md)
 calls a handler each time a connection announces its capabilities, or
 changes them: when it connects, and when the kernel restarts. A package
 with state sends it again:
@@ -141,7 +141,7 @@ shows its items again: it registers the handler when it loads, and opens
 the comm of each item again for a frontend that says it shows status
 items. What a handler sends over comms reaches every connected frontend.
 
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md)
 returns a function that stops the handler. An error in a handler is
 logged by the kernel, and doesn’t stop the others.
 
@@ -152,7 +152,7 @@ core packages of r-jupyter, as tidyverse does its own: hera,
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 and [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar).
 It knows each feature’s two pieces, and reads
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md)
 to say what works in the notebook:
 [`library(jupyter)`](https://rdrr.io/r/base/library.html) says so in its
 startup message, and `jupyter_sitrep()` details each feature, the
@@ -173,24 +173,24 @@ extensions, with jupyterlab-frontend-capabilities.
 To be part of this, an extension registers the protocols it implements
 with jupyterlab-frontend-capabilities, under the name of its comm target
 or MIME type, and the R package tests that name with
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md).
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md).
 The plugin’s README shows how, in TypeScript.
 
 ## Without the capability
 
 In kernels without the `frontend_capabilities` capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)),
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)),
 and outside a kernel, there are no frontends:
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md)
 is empty,
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md)
 is `FALSE`, and handlers are never called. Your code runs the same,
 which is what the pattern of jupyter.notifications above relies on.
 
 See
-[`?frontend_has`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`?frontend_has`](https://paon.science/hera/dev/reference/frontend.md)
 for the functions,
-[`vignette("comms")`](https://r-jupyter.github.io/hera/dev/articles/comms.md)
+[`vignette("comms")`](https://paon.science/hera/dev/articles/comms.md)
 for comms, and
-[`vignette("kernel-api")`](https://r-jupyter.github.io/hera/dev/articles/kernel-api.md)
+[`vignette("kernel-api")`](https://paon.science/hera/dev/articles/kernel-api.md)
 for the kernel’s capabilities.

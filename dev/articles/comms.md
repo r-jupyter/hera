@@ -9,7 +9,7 @@ without running a cell, or reacts to what the user does there.
 
 This article shows how R code uses comms with hera, the `comm_*()`
 functions. The examples run in hera’s mock kernel,
-[`local_mock_kernel()`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md),
+[`local_mock_kernel()`](https://paon.science/hera/dev/reference/local_mock_kernel.md),
 which plays the frontend’s side, so that what you see here is what a
 frontend would receive.
 
@@ -25,15 +25,15 @@ Each comm belongs to a *target*, a name both sides agree on, such as
 other opens a comm to it. A comm can be opened by either side:
 
 - **The frontend opens it**, and R answers: R registers the target with
-  [`comm_register_target()`](https://r-jupyter.github.io/hera/dev/reference/comms.md).
+  [`comm_register_target()`](https://paon.science/hera/dev/reference/comms.md).
 - **R opens it**, and the frontend answers: R creates the comm with
-  [`comm_new()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
-  and opens it with `$open()`, and the frontend extension has registered
-  the target.
+  [`comm_new()`](https://paon.science/hera/dev/reference/comms.md) and
+  opens it with `$open()`, and the frontend extension has registered the
+  target.
 
 ## When the frontend opens the comm
 
-[`comm_register_target()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
+[`comm_register_target()`](https://paon.science/hera/dev/reference/comms.md)
 calls `callback(comm, message)` each time the frontend opens a comm to
 the target. The callback usually sets the comm’s handlers:
 `$on_message()` for each message the frontend sends, and `$on_close()`
@@ -66,14 +66,14 @@ local({
 #>   ..$ buffers : list()
 ```
 
-[`comm_unregister_target()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
+[`comm_unregister_target()`](https://paon.science/hera/dev/reference/comms.md)
 stops answering. Comms already open stay open.
 
 ## When R opens the comm
 
-[`comm_new()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
-creates a comm, and `$open()` opens it, with data the frontend receives
-along with it. `$send()` sends more, and `$close()` closes it:
+[`comm_new()`](https://paon.science/hera/dev/reference/comms.md) creates
+a comm, and `$open()` opens it, with data the frontend receives along
+with it. `$send()` sends more, and `$close()` closes it:
 
 ``` r
 
@@ -138,8 +138,8 @@ local({
 ## Closing
 
 A comm closed by either side is closed for good:
-[`comm_info()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
-no longer lists it, `$close()` does nothing, and `$open()` and `$send()`
+[`comm_info()`](https://paon.science/hera/dev/reference/comms.md) no
+longer lists it, `$close()` does nothing, and `$open()` and `$send()`
 signal an error of class `xeusr_comm_closed`. When the frontend closes
 it, R calls its `$on_close()` handler:
 
@@ -173,10 +173,10 @@ for all of them.
 
 A frontend extension can announce the targets it implements, when it
 connects to the kernel: see
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md).
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md).
 A package then opens a comm only when a frontend will answer, and sends
 a frontend that connects later the state it missed, with
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md):
+[`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md):
 
 ``` r
 
@@ -199,11 +199,11 @@ frontend_on_announce(function(capabilities, connection) {
 Register targets in a function that runs when they are needed, for
 example when an object is first shown, rather than in `.onLoad()`: the
 code then also runs in a test with
-[`local_mock_kernel()`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md),
+[`local_mock_kernel()`](https://paon.science/hera/dev/reference/local_mock_kernel.md),
 which only exists for the test. Outside a kernel, the `comm_*()`
 functions are an error: test
-[`is_xeusr()`](https://r-jupyter.github.io/hera/dev/reference/is_xeusr.md),
-or `xeusr_has_capability("comm")`, when your code also runs elsewhere.
+[`is_xeusr()`](https://paon.science/hera/dev/reference/is_xeusr.md), or
+`xeusr_has_capability("comm")`, when your code also runs elsewhere.
 
 With testthat, the mock plays the frontend: `$frontend_open()`,
 `$frontend_send()` and `$frontend_close()` act for it, `$sent()` says
@@ -221,7 +221,7 @@ test_that("the counter starts at zero", {
 })
 ```
 
-See [`?comms`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
-for every function and method, and
-[`?local_mock_kernel`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md)
+See [`?comms`](https://paon.science/hera/dev/reference/comms.md) for
+every function and method, and
+[`?local_mock_kernel`](https://paon.science/hera/dev/reference/local_mock_kernel.md)
 for the mock.

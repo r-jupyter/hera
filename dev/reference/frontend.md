@@ -26,7 +26,7 @@ a frontend that connects while a cell runs is known once it has
 finished. Frontends that announce nothing, such as headless runs with
 papermill or nbconvert, and kernels without the `frontend_capabilities`
 capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)),
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)),
 have no capabilities: `frontend_has()` is then `FALSE`, and handlers are
 never called.
 

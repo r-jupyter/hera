@@ -14,7 +14,7 @@ the level, the message isn't even built, so a debug message costs
 little.
 
 In kernels without the `log` capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)),
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)),
 and outside a kernel, nothing is written.
 
 ## Usage

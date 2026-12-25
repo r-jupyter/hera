@@ -16,7 +16,7 @@ is_xeusr()
 
 ## See also
 
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)
 for what the kernel provides.
 
 ## Examples

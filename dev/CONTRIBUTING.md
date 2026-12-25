@@ -20,5 +20,5 @@ hera is the extension API of the
 [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel. The kernel’s
 own R code lives in xeus-r, and the kernel works without hera. hera
 calls the kernel through its native routines, which it reaches only when
-[`is_xeusr()`](https://r-jupyter.github.io/hera/dev/reference/is_xeusr.md)
-is `TRUE`.
+[`is_xeusr()`](https://paon.science/hera/dev/reference/is_xeusr.md) is
+`TRUE`.

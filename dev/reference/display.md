@@ -2,7 +2,7 @@
 
 `display()` shows an object in the cell's output, with the
 representations
-[`mime_bundle()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md)
+[`mime_bundle()`](https://paon.science/hera/dev/reference/mime_types.md)
 produces for it, as the kernel shows the value of a cell. Outside a
 xeus-r kernel, it prints the object.
 
@@ -35,7 +35,7 @@ display(obj, ..., mimetypes = mime_types(obj))
 ## Outside a kernel
 
 `display()` and
-[`clear_output()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+[`clear_output()`](https://paon.science/hera/dev/reference/display_data.md)
 are meant for Jupyter notebooks with the xeus-r kernel. Outside a
 kernel, they fall back to printing the object and to doing nothing, and
 say so once per session in interactive sessions. Set
@@ -45,7 +45,7 @@ deprecations.
 
 ## See also
 
-[`display_data()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+[`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
 to display representations computed elsewhere.
 
 ## Examples

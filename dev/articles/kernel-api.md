@@ -33,7 +33,7 @@ an error that says which xeus-r release provides the capability.
 
 ## What hera knows
 
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)
 lists the capabilities this version of hera knows, what they provide,
 the functions that use them, and the first xeus-r release that provides
 them:
@@ -60,7 +60,7 @@ knitr::kable(caps[c("capability", "description", "functions", "xeusr")])
 In a kernel, its `available` column says which the kernel provides;
 here, outside a kernel, none is. Code that adapts to the kernel tests
 one with
-[`xeusr_has_capability()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md):
+[`xeusr_has_capability()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md):
 
 ``` r
 
@@ -72,25 +72,25 @@ xeusr_has_capability("comm")
 
 ### `display`: the cell’s output
 
-[`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md)
-shows an R object in the cell’s output with the representations
-[`mime_bundle()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md)
+[`display()`](https://paon.science/hera/dev/reference/display.md) shows
+an R object in the cell’s output with the representations
+[`mime_bundle()`](https://paon.science/hera/dev/reference/mime_types.md)
 makes for it, as the kernel shows the value of a cell.
-[`display_data()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+[`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
 publishes representations made elsewhere, named by MIME type. Outside a
 kernel,
-[`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md)
-prints the object;
-[`display_data()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+[`display()`](https://paon.science/hera/dev/reference/display.md) prints
+the object;
+[`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
 is an error, as there is nowhere to publish.
 
 See
-[`vignette("representations")`](https://r-jupyter.github.io/hera/dev/articles/representations.md)
+[`vignette("representations")`](https://paon.science/hera/dev/articles/representations.md)
 for giving a class its own representations.
 
 ### `clear_output`: clearing the cell’s output
 
-[`clear_output()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+[`clear_output()`](https://paon.science/hera/dev/reference/display_data.md)
 clears the cell’s output, for example to redraw an animation, with
 `wait = TRUE` to clear it only when new output comes. Outside a kernel,
 it does nothing.
@@ -98,7 +98,7 @@ it does nothing.
 ### `text_plain`: the text of a value
 
 The `text/plain` representation of a value, in
-[`mime_bundle()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md),
+[`mime_bundle()`](https://paon.science/hera/dev/reference/mime_types.md),
 is the text the kernel shows for it, so that values print as in the rest
 of the notebook. Without the capability, it is what
 [`print()`](https://rdrr.io/r/base/print.html) writes.
@@ -111,11 +111,11 @@ targets the frontend opens comms to, or opens comms itself. Outside a
 kernel, they are an error, except `CommManager`, which is `NULL`.
 
 See
-[`vignette("comms")`](https://r-jupyter.github.io/hera/dev/articles/comms.md).
+[`vignette("comms")`](https://paon.science/hera/dev/articles/comms.md).
 
 ### `cell_options`: options for one cell
 
-[`cell_options()`](https://r-jupyter.github.io/hera/dev/reference/cell_options.md)
+[`cell_options()`](https://paon.science/hera/dev/reference/cell_options.md)
 sets options, as [`options()`](https://rdrr.io/r/base/options.html)
 does, until the current cell ends: the kernel then restores their
 previous values. For example, `cell_options(jupyter.plot_width = 4)`
@@ -123,23 +123,23 @@ makes the plots of one cell narrower. Outside a cell, it is an error.
 
 ### `frontend_capabilities`: what the frontends support
 
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md),
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md),
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md)
 and
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md)
 tell what the frontends connected to the kernel support, as their
 extensions announce it when they connect. A package can tell whether a
 frontend will show what it sends, and send a frontend that connects
 later the state it missed. Outside a kernel, there are no frontends:
-[`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md)
+[`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md)
 is `FALSE`, and handlers are never called.
 
 See
-[`vignette("frontends")`](https://r-jupyter.github.io/hera/dev/articles/frontends.md).
+[`vignette("frontends")`](https://paon.science/hera/dev/articles/frontends.md).
 
 ### `uncaught_error`: errors that terminate a cell
 
-[`on_uncaught_error()`](https://r-jupyter.github.io/hera/dev/reference/on_uncaught_error.md)
+[`on_uncaught_error()`](https://paon.science/hera/dev/reference/on_uncaught_error.md)
 calls a handler for each error that terminates a cell, with the stack of
 the error in place, before the kernel reports it: what the handler
 displays shows above the error. A package can explain the errors it
@@ -151,7 +151,7 @@ parse ends its cell with an error of class `xeusr_parse_error`, which
 keeps the cell’s `code` and `filename`, the `line` and `column` where
 R’s parser stopped, what it found there as `reason`, and whether the
 code is only `incomplete` (see
-[`on_uncaught_error()`](https://r-jupyter.github.io/hera/dev/reference/on_uncaught_error.md)):
+[`on_uncaught_error()`](https://paon.science/hera/dev/reference/on_uncaught_error.md)):
 a package can explain a mistake it recognises, such as code from another
 language.
 
@@ -167,13 +167,13 @@ Outside a kernel, handlers are never called.
 
 ### `error_data`: the structure of errors
 
-[`error_data()`](https://r-jupyter.github.io/hera/dev/reference/error_data.md)
+[`error_data()`](https://paon.science/hera/dev/reference/error_data.md)
 gives the structure of a condition, as the kernel publishes that of
 uncaught errors for frontend extensions such as
 [jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors):
 its chain of causes, cli’s markup, and the frames of the calls that led
 to it. From a handler of
-[`on_uncaught_error()`](https://r-jupyter.github.io/hera/dev/reference/on_uncaught_error.md),
+[`on_uncaught_error()`](https://paon.science/hera/dev/reference/on_uncaught_error.md),
 the frames are those of the error’s stack, with where each is in the
 notebook; for any other condition, those of the trace it carries, such
 as rlang’s. A package keeps the last error this way:
@@ -189,7 +189,7 @@ without cli’s markup or frames.
 
 ### `log`: the kernel’s log
 
-[`xeusr_log()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_log.md)
+[`xeusr_log()`](https://paon.science/hera/dev/reference/xeusr_log.md)
 writes a message to the kernel’s log, not to the notebook: its standard
 error, which the terminal of the Jupyter server shows, and the file
 `XEUS_R_LOG_FILE` names. A message is written if its level is within the
@@ -206,7 +206,7 @@ every level: `kernel$logs()`.
 
 ### `parent_header`: the request being handled
 
-[`parent_header()`](https://r-jupyter.github.io/hera/dev/reference/parent_header.md)
+[`parent_header()`](https://paon.science/hera/dev/reference/parent_header.md)
 gives the header of the message the kernel is handling: the
 `execute_request` of a cell or, in a comm’s handler, the `comm_msg` that
 called it. It is the parent of all that R publishes meanwhile, so a
@@ -235,7 +235,7 @@ request, and each message from the frontend is its own.
 
 ## Testing
 
-[`local_mock_kernel()`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md)
+[`local_mock_kernel()`](https://paon.science/hera/dev/reference/local_mock_kernel.md)
 provides every capability hera knows, for the rest of a test, or those
 you name: test how your code behaves in a kernel that lacks one.
 

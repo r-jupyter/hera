@@ -12,23 +12,23 @@ kernel, so packages can depend on it.
 hera moved here from xeus-r, where it was the kernel’s own R code
 ([jupyter-xeus/xeus-r#314](https://github.com/jupyter-xeus/xeus-r/issues/314)).
 
-- [`mime_bundle()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md)
+- [`mime_bundle()`](https://paon.science/hera/dev/reference/mime_types.md)
   and
-  [`mime_types()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md):
+  [`mime_types()`](https://paon.science/hera/dev/reference/mime_types.md):
   representations of R objects in notebooks. Packages register methods
   for their classes.
-- [`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md),
-  [`display_data()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md)
+- [`display()`](https://paon.science/hera/dev/reference/display.md),
+  [`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
   and
-  [`clear_output()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md):
+  [`clear_output()`](https://paon.science/hera/dev/reference/display_data.md):
   the cell’s output.
-- [`comm_register_target()`](https://r-jupyter.github.io/hera/dev/reference/comms.md),
-  [`comm_new()`](https://r-jupyter.github.io/hera/dev/reference/comms.md)
-  and the other `comm_` functions: comms with the frontend, for example
-  for widgets.
-- [`cell_options()`](https://r-jupyter.github.io/hera/dev/reference/cell_options.md):
+- [`comm_register_target()`](https://paon.science/hera/dev/reference/comms.md),
+  [`comm_new()`](https://paon.science/hera/dev/reference/comms.md) and
+  the other `comm_` functions: comms with the frontend, for example for
+  widgets.
+- [`cell_options()`](https://paon.science/hera/dev/reference/cell_options.md):
   options for the current cell.
-- [`local_mock_kernel()`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md):
+- [`local_mock_kernel()`](https://paon.science/hera/dev/reference/local_mock_kernel.md):
   a mock kernel, to test notebook code.
 
 ## Installation
@@ -85,21 +85,21 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 ```
 
 The article [A peacock in your
-notebook](https://r-jupyter.github.io/hera/articles/representations.html)
-([`vignette("representations", package = "hera")`](https://r-jupyter.github.io/hera/dev/articles/representations.md))
+notebook](https://paon.science/hera/articles/representations.html)
+([`vignette("representations", package = "hera")`](https://paon.science/hera/dev/articles/representations.md))
 walks through an example, from plain text to a picture that fans out.
 
 More articles on the site:
-[Comms](https://r-jupyter.github.io/hera/articles/comms.html), to talk
-with the frontend;
-[Frontends](https://r-jupyter.github.io/hera/articles/frontends.html),
-to tell what the notebook supports; and [The kernel’s
-API](https://r-jupyter.github.io/hera/articles/kernel-api.html), each
+[Comms](https://paon.science/hera/articles/comms.html), to talk with the
+frontend;
+[Frontends](https://paon.science/hera/articles/frontends.html), to tell
+what the notebook supports; and [The kernel’s
+API](https://paon.science/hera/articles/kernel-api.html), each
 capability of xeus-r that hera uses.
 
 ## Testing
 
-[`local_mock_kernel()`](https://r-jupyter.github.io/hera/dev/reference/local_mock_kernel.md)
+[`local_mock_kernel()`](https://paon.science/hera/dev/reference/local_mock_kernel.md)
 makes hera’s functions behave as in a xeus-r kernel for the rest of a
 test, so packages built on hera can test their notebook code with
 testthat. It records what R publishes, and the test plays the frontend
@@ -141,11 +141,11 @@ hera and xeus-r are therefore updated independently.
 A capability never changes once released: a new contract is a new
 capability, and the kernel keeps the old one for older versions of hera.
 
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)
 lists the capabilities hera knows, the functions that use them, the
 first xeus-r release with each, and whether the current kernel provides
 them.
-[`xeusr_has_capability()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)
+[`xeusr_has_capability()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)
 tests one, for code that adapts to the kernel:
 
 ``` r
@@ -157,13 +157,13 @@ if (xeusr_has_capability("comm")) {
 
 | Capability | hera functions | First xeus-r release |
 |----|----|----|
-| `display` | [`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md), [`display_data()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md) | 1.0.0 |
-| `clear_output` | [`clear_output()`](https://r-jupyter.github.io/hera/dev/reference/display_data.md) | 1.0.0 |
-| `text_plain` | [`mime_bundle()`](https://r-jupyter.github.io/hera/dev/reference/mime_types.md) | 1.0.0 |
+| `display` | [`display()`](https://paon.science/hera/dev/reference/display.md), [`display_data()`](https://paon.science/hera/dev/reference/display_data.md) | 1.0.0 |
+| `clear_output` | [`clear_output()`](https://paon.science/hera/dev/reference/display_data.md) | 1.0.0 |
+| `text_plain` | [`mime_bundle()`](https://paon.science/hera/dev/reference/mime_types.md) | 1.0.0 |
 | `comm` | `comm_*()`, `CommManager` | 1.0.0 |
-| `cell_options` | [`cell_options()`](https://r-jupyter.github.io/hera/dev/reference/cell_options.md) | 1.0.0 |
-| `frontend_capabilities` | [`frontend_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md), [`frontend_has()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md), [`frontend_on_announce()`](https://r-jupyter.github.io/hera/dev/reference/frontend.md) | 1.0.0 |
-| `uncaught_error` | [`on_uncaught_error()`](https://r-jupyter.github.io/hera/dev/reference/on_uncaught_error.md) | 1.0.0 |
-| `error_data` | [`error_data()`](https://r-jupyter.github.io/hera/dev/reference/error_data.md) | 1.0.0 |
-| `log` | [`xeusr_log()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_log.md) | 1.0.0 |
-| `parent_header` | [`parent_header()`](https://r-jupyter.github.io/hera/dev/reference/parent_header.md), [`with_parent_header()`](https://r-jupyter.github.io/hera/dev/reference/parent_header.md) | 1.0.0 |
+| `cell_options` | [`cell_options()`](https://paon.science/hera/dev/reference/cell_options.md) | 1.0.0 |
+| `frontend_capabilities` | [`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md), [`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md), [`frontend_on_announce()`](https://paon.science/hera/dev/reference/frontend.md) | 1.0.0 |
+| `uncaught_error` | [`on_uncaught_error()`](https://paon.science/hera/dev/reference/on_uncaught_error.md) | 1.0.0 |
+| `error_data` | [`error_data()`](https://paon.science/hera/dev/reference/error_data.md) | 1.0.0 |
+| `log` | [`xeusr_log()`](https://paon.science/hera/dev/reference/xeusr_log.md) | 1.0.0 |
+| `parent_header` | [`parent_header()`](https://paon.science/hera/dev/reference/parent_header.md), [`with_parent_header()`](https://paon.science/hera/dev/reference/parent_header.md) | 1.0.0 |

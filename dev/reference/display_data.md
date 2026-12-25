@@ -5,7 +5,7 @@
 
 - `clear_output()` clears the cell's output. Outside a xeus-r kernel, it
   does nothing (see the section "Outside a kernel" in
-  [`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md)).
+  [`display()`](https://paon.science/hera/dev/reference/display.md)).
 
 ## Usage
 

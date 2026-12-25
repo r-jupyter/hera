@@ -64,7 +64,7 @@ instead.
   frames that led to the error.
 
 - **Before the error is reported:** what the handler displays, with
-  [`display()`](https://r-jupyter.github.io/hera/dev/reference/display.md),
+  [`display()`](https://paon.science/hera/dev/reference/display.md),
   shows above the error in the cell's output.
 
 - **Of the classes it asks for:** with `class`, the handler is called
@@ -80,7 +80,7 @@ instead.
   and the error is reported.
 
 In kernels without the `uncaught_error` capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/dev/reference/xeusr_capabilities.md)),
+[`xeusr_capabilities()`](https://paon.science/hera/dev/reference/xeusr_capabilities.md)),
 and outside a kernel, handlers are never called.
 
 ## Usage
