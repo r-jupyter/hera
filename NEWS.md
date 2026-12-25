@@ -3,7 +3,7 @@
 # hera 1.0.0
 
 hera is now the package for extending the xeus-r kernel. It has its own
-repository and [website](https://r-jupyter.github.io/hera/), and the kernel's
+repository and [website](https://paon.science/hera/), and the kernel's
 own R code stays in xeus-r, which works without hera
 (jupyter-xeus/xeus-r#314).
 

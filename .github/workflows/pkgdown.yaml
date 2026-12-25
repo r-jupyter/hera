@@ -1,8 +1,8 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Builds the website: on pull requests to check it, and on main and for
 # releases to publish it, through the gh-pages branch. The version says where
-# (development mode in _pkgdown.yml): https://r-jupyter.github.io/hera/ for a
-# release, https://r-jupyter.github.io/hera/dev/ for a development version.
+# (development mode in _pkgdown.yml): https://paon.science/hera/ for a
+# release, https://paon.science/hera/dev/ for a development version.
 on:
   push:
     branches: [main]
