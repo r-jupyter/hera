@@ -22,7 +22,7 @@ Imports:
     rlang,
     utils,
     withr (>= 3.0.0)
-URL: https://r-jupyter.github.io/hera/, https://github.com/r-jupyter/hera
+URL: https://paon.science/hera/, https://github.com/r-jupyter/hera
 BugReports: https://github.com/r-jupyter/hera/issues
 Suggests:
     htmltools,

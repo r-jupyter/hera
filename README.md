@@ -75,13 +75,13 @@ mime_bundle.my_table <- function(x, mimetypes = mime_types(x), ...) {
 }
 ```
 
-The article [A peacock in your notebook](https://r-jupyter.github.io/hera/articles/representations.html)
+The article [A peacock in your notebook](https://paon.science/hera/articles/representations.html)
 (`vignette("representations", package = "hera")`) walks through an example,
 from plain text to a picture that fans out.
 
-More articles on the site: [Comms](https://r-jupyter.github.io/hera/articles/comms.html),
-to talk with the frontend; [Frontends](https://r-jupyter.github.io/hera/articles/frontends.html),
-to tell what the notebook supports; and [The kernel's API](https://r-jupyter.github.io/hera/articles/kernel-api.html),
+More articles on the site: [Comms](https://paon.science/hera/articles/comms.html),
+to talk with the frontend; [Frontends](https://paon.science/hera/articles/frontends.html),
+to tell what the notebook supports; and [The kernel's API](https://paon.science/hera/articles/kernel-api.html),
 each capability of xeus-r that hera uses.
 
 ## Testing
