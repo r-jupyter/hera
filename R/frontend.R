@@ -4,16 +4,15 @@
 #' Jupyter frontends can tell the kernel which protocols they implement: a
 #' frontend extension announces them when it connects to the kernel, over a
 #' comm to the `r-jupyter.frontend-capabilities` target that the kernel
-#' registers at startup. In JupyterLab, the
-#' [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-#' plugin announces for the extensions that register with it. A package can
-#' then tell whether a frontend will show what it sends, and send a frontend
+#' registers at startup. In JupyterLab, each extension of
+#' [r-jupyter](https://github.com/r-jupyter) announces what it implements. A
+#' package can then tell whether a frontend will show what it sends, and send a frontend
 #' that connects later the state it missed.
 #'
-#' * `frontend_capabilities()` lists what each connection announced. A
-#'   notebook and a console on the same kernel are two connections, and so
-#'   are two browser pages.
-#' * `frontend_has()` tests whether at least one connection announced a
+#' * `frontend_capabilities()` lists the announcements. A frontend can make
+#'   several, as JupyterLab does with one for each extension, so their number
+#'   isn't the number of frontends.
+#' * `frontend_has()` tests whether at least one announcement has a
 #'   capability, and a version of its protocol.
 #' * `frontend_on_announce()` calls `handler(capabilities, connection)` each
 #'   time a connection announces its capabilities, or changes them: when it
