@@ -26,21 +26,19 @@ library(hera)
 
 A frontend tells the kernel what it supports when it connects, over a
 comm to the `r-jupyter.frontend-capabilities` target that xeus-r
-registers at startup. In JupyterLab, the
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-plugin announces for the extensions that register with it: each names
-the protocols it implements, by the name of its comm target or MIME
-type, with their versions. The plugin also announces itself, so that a
-kernel can tell it is there when no extension registered anything.
+registers at startup. In JupyterLab, each extension announces for
+itself: it names the protocols it implements, by the name of its comm
+target or MIME type, with their versions. It also announces the frontend
+capabilities protocol, so that a kernel can tell a frontend that says
+what it supports from one that says nothing.
 
 The protocol knows nothing of R: other kernels can speak it too. It is
-documented in the plugin’s
-[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md).
+documented in hera’s
+[PROTOCOL.md](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md).
 
-Each connection announces separately: a notebook and a console on the
-same kernel are two connections, and so are two browser pages.
+Each extension announces separately, and so does each browser page:
 [`frontend_capabilities()`](https://paon.science/hera/dev/reference/frontend.md)
-lists what each announced:
+lists the announcements, whose number isn’t the number of frontends:
 
 ``` r
 
@@ -50,14 +48,23 @@ local({
     "r-jupyter.frontend-capabilities" = list(protocols = 1L),
     "r-jupyter.statusbar" = list(protocols = 1L)
   ))
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = 1L),
+    "r-jupyter.notifications" = list(protocols = 1L)
+  ))
 
   str(frontend_capabilities())
 })
-#> List of 1
+#> List of 2
 #>  $ fr0n0000000000000000000000000001:List of 2
 #>   ..$ r-jupyter.frontend-capabilities:List of 1
 #>   .. ..$ protocols: int 1
 #>   ..$ r-jupyter.statusbar            :List of 1
+#>   .. ..$ protocols: int 1
+#>  $ fr0n0000000000000000000000000002:List of 2
+#>   ..$ r-jupyter.frontend-capabilities:List of 1
+#>   .. ..$ protocols: int 1
+#>   ..$ r-jupyter.notifications        :List of 1
 #>   .. ..$ protocols: int 1
 ```
 
@@ -68,7 +75,7 @@ finished.
 ## Will a frontend show it?
 
 [`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md)
-tests whether at least one connection announced a capability, and, with
+tests whether at least one announcement has a capability, and, with
 `protocol`, a version of its protocol:
 
 ``` r
@@ -89,11 +96,10 @@ local({
 ```
 
 A frontend that announces nothing may still show what R sends: it has no
-plugin to say so, as JupyterLab without
-jupyterlab-frontend-capabilities, or it is a headless run, with
-papermill or nbconvert. So `FALSE` means “no frontend said so”, not “no
-frontend will”. Packages tell the two apart with the plugin’s own
-announcement. This is how
+extension to say so, or it is a headless run, with papermill or
+nbconvert. So `FALSE` means “no frontend said so”, not “no frontend
+will”. Packages tell the two apart with the announcement of the frontend
+capabilities protocol. This is how
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 decides whether to send a notification, or signal it as a message, as it
 does outside a kernel:
@@ -166,15 +172,25 @@ install what is missing.
 | Items in the status bar | [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar) | [jupyterlab-r-statusbar](https://github.com/r-jupyter/jupyterlab-r-statusbar) |
 
 [jupyterlab-r](https://github.com/r-jupyter/jupyterlab-r) installs the
-extensions, with jupyterlab-frontend-capabilities.
+extensions.
 
 ## For your own extension
 
-To be part of this, an extension registers the protocols it implements
-with jupyterlab-frontend-capabilities, under the name of its comm target
-or MIME type, and the R package tests that name with
+To be part of this, an extension announces the protocols it implements,
+under the name of its comm target or MIME type, and the R package tests
+that name with
 [`frontend_has()`](https://paon.science/hera/dev/reference/frontend.md).
-The plugin’s README shows how, in TypeScript.
+In TypeScript, copy
+[`src/capabilities.ts`](https://github.com/r-jupyter/jupyterlab-r-statusbar/blob/main/src/capabilities.ts)
+of any of r-jupyter’s extensions, which has nothing specific to them:
+
+``` ts
+const announcer = new CapabilityAnnouncer({
+  'my-extension.target': { protocols: [1] }
+});
+// For each notebook, once its comm targets are registered
+announcer.watch(panel.sessionContext);
+```
 
 ## Without the capability
 

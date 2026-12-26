@@ -94,16 +94,16 @@ run in hera’s mock kernel, which plays the frontends.</p>
 </h2>
 <p>A frontend tells the kernel what it supports when it connects, over a
 comm to the <code>r-jupyter.frontend-capabilities</code> target that
-xeus-r registers at startup. In JupyterLab, the <a href="https://github.com/r-jupyter/jupyterlab-frontend-capabilities" class="external-link">jupyterlab-frontend-capabilities</a>
-plugin announces for the extensions that register with it: each names
-the protocols it implements, by the name of its comm target or MIME
-type, with their versions. The plugin also announces itself, so that a
-kernel can tell it is there when no extension registered anything.</p>
+xeus-r registers at startup. In JupyterLab, each extension announces for
+itself: it names the protocols it implements, by the name of its comm
+target or MIME type, with their versions. It also announces the frontend
+capabilities protocol, so that a kernel can tell a frontend that says
+what it supports from one that says nothing.</p>
 <p>The protocol knows nothing of R: other kernels can speak it too. It
-is documented in the plugin’s <a href="https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md" class="external-link">PROTOCOL.md</a>.</p>
-<p>Each connection announces separately: a notebook and a console on the
-same kernel are two connections, and so are two browser pages.
-<code><a href="../reference/frontend.html">frontend_capabilities()</a></code> lists what each announced:</p>
+is documented in hera’s <a href="https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md" class="external-link">PROTOCOL.md</a>.</p>
+<p>Each extension announces separately, and so does each browser page:
+<code><a href="../reference/frontend.html">frontend_capabilities()</a></code> lists the announcements, whose
+number isn’t the number of frontends:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">kernel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/local_mock_kernel.html">local_mock_kernel</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -111,14 +111,23 @@ same kernel are two connections, and so are two browser pages.
 <span>    <span class="st">"r-jupyter.frontend-capabilities"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>protocols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>    <span class="st">"r-jupyter.statusbar"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>protocols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">kernel</span><span class="op">$</span><span class="fu">frontend_announce</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="st">"r-jupyter.frontend-capabilities"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>protocols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span>,</span>
+<span>    <span class="st">"r-jupyter.notifications"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>protocols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/frontend.html">frontend_capabilities</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; List of 1</span></span>
+<span><span class="co">#&gt; List of 2</span></span>
 <span><span class="co">#&gt;  $ fr0n0000000000000000000000000001:List of 2</span></span>
 <span><span class="co">#&gt;   ..$ r-jupyter.frontend-capabilities:List of 1</span></span>
 <span><span class="co">#&gt;   .. ..$ protocols: int 1</span></span>
 <span><span class="co">#&gt;   ..$ r-jupyter.statusbar            :List of 1</span></span>
+<span><span class="co">#&gt;   .. ..$ protocols: int 1</span></span>
+<span><span class="co">#&gt;  $ fr0n0000000000000000000000000002:List of 2</span></span>
+<span><span class="co">#&gt;   ..$ r-jupyter.frontend-capabilities:List of 1</span></span>
+<span><span class="co">#&gt;   .. ..$ protocols: int 1</span></span>
+<span><span class="co">#&gt;   ..$ r-jupyter.notifications        :List of 1</span></span>
 <span><span class="co">#&gt;   .. ..$ protocols: int 1</span></span></code></pre></div>
 <p>Announcements are handled between cells, as all messages from
 frontends: a frontend that connects while a cell runs is known once it
@@ -127,9 +136,9 @@ has finished.</p>
 <div class="section level2">
 <h2 id="will-a-frontend-show-it">Will a frontend show it?<a class="anchor" aria-label="anchor" href="#will-a-frontend-show-it"></a>
 </h2>
-<p><code><a href="../reference/frontend.html">frontend_has()</a></code> tests whether at least one connection
-announced a capability, and, with <code>protocol</code>, a version of
-its protocol:</p>
+<p><code><a href="../reference/frontend.html">frontend_has()</a></code> tests whether at least one announcement
+has a capability, and, with <code>protocol</code>, a version of its
+protocol:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">kernel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/local_mock_kernel.html">local_mock_kernel</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -145,11 +154,10 @@ its protocol:</p>
 <span><span class="co">#&gt;     statusbar     version_1     version_2 notifications </span></span>
 <span><span class="co">#&gt;          TRUE          TRUE         FALSE         FALSE</span></span></code></pre></div>
 <p>A frontend that announces nothing may still show what R sends: it has
-no plugin to say so, as JupyterLab without
-jupyterlab-frontend-capabilities, or it is a headless run, with
-papermill or nbconvert. So <code>FALSE</code> means “no frontend said
-so”, not “no frontend will”. Packages tell the two apart with the
-plugin’s own announcement. This is how <a href="https://github.com/r-jupyter/jupyter.notifications" class="external-link">jupyter.notifications</a>
+no extension to say so, or it is a headless run, with papermill or
+nbconvert. So <code>FALSE</code> means “no frontend said so”, not “no
+frontend will”. Packages tell the two apart with the announcement of the
+frontend capabilities protocol. This is how <a href="https://github.com/r-jupyter/jupyter.notifications" class="external-link">jupyter.notifications</a>
 decides whether to send a notification, or signal it as a message, as it
 does outside a kernel:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -237,16 +245,22 @@ missing.</p>
 </tbody>
 </table>
 <p><a href="https://github.com/r-jupyter/jupyterlab-r" class="external-link">jupyterlab-r</a>
-installs the extensions, with jupyterlab-frontend-capabilities.</p>
+installs the extensions.</p>
 </div>
 <div class="section level2">
 <h2 id="for-your-own-extension">For your own extension<a class="anchor" aria-label="anchor" href="#for-your-own-extension"></a>
 </h2>
-<p>To be part of this, an extension registers the protocols it
-implements with jupyterlab-frontend-capabilities, under the name of its
-comm target or MIME type, and the R package tests that name with
-<code><a href="../reference/frontend.html">frontend_has()</a></code>. The plugin’s README shows how, in
-TypeScript.</p>
+<p>To be part of this, an extension announces the protocols it
+implements, under the name of its comm target or MIME type, and the R
+package tests that name with <code><a href="../reference/frontend.html">frontend_has()</a></code>. In TypeScript,
+copy <a href="https://github.com/r-jupyter/jupyterlab-r-statusbar/blob/main/src/capabilities.ts" class="external-link"><code>src/capabilities.ts</code></a>
+of any of r-jupyter’s extensions, which has nothing specific to
+them:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="kw">const</span> announcer <span class="op">=</span> <span class="kw">new</span> <span class="fu">CapabilityAnnouncer</span>({</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="st">'my-extension.target'</span><span class="op">:</span> { protocols<span class="op">:</span> [<span class="dv">1</span>] }</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">// For each notebook, once its comm targets are registered</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>announcer<span class="op">.</span><span class="fu">watch</span>(panel<span class="op">.</span><span class="at">sessionContext</span>)<span class="op">;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="without-the-capability">Without the capability<a class="anchor" aria-label="anchor" href="#without-the-capability"></a>
