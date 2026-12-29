@@ -27,7 +27,7 @@ for example when a widget is first shown, and call it in the test.
 ``` r
 local_mock_kernel(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "1.0.0",
+  xeusr = "1.1.0",
   .local_envir = parent.frame()
 )
 ```
@@ -122,6 +122,13 @@ The mock, invisibly.
   once they all ran, where the kernel logs it: the other handlers run.
   Unlike the kernel, the mock doesn't hide the restarts the test
   establishes.
+
+- `$browser_prompt(frames = list())`: R stops at a browser prompt, and
+  the handlers registered with
+  [`on_browser_prompt()`](https://paon.science/hera/dev/reference/on_browser_prompt.md)
+  are called with `frames`, a list of lists with `call` and `env`, or
+  with `NULL`: R goes on. An error in a handler is a warning, where the
+  kernel logs it.
 
 - `$end_cell()`: the cell ends, and the options set with
   [`cell_options()`](https://paon.science/hera/dev/reference/cell_options.md)

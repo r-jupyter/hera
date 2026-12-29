@@ -231,6 +231,11 @@ The errors that terminate a cell.
 - [`error_data()`](https://paon.science/hera/dev/reference/error_data.md)
   : The structure of an error
 
+## Debugging
+
+- [`on_browser_prompt()`](https://paon.science/hera/dev/reference/on_browser_prompt.md)
+  : Know when R stops at a browser prompt
+
 ## Logging
 
 - [`xeusr_log()`](https://paon.science/hera/dev/reference/xeusr_log.md)

@@ -65,6 +65,7 @@ xeusr_capabilities()
 #> 8             error_data
 #> 9                    log
 #> 10         parent_header
+#> 11        browser_prompt
 #>                                                    description
 #> 1                   Publish display data in the cell's output.
 #> 2                                     Clear the cell's output.
@@ -76,6 +77,7 @@ xeusr_capabilities()
 #> 8      The structure of errors, as frontend extensions get it.
 #> 9  The kernel's log, for messages that are not the notebook's.
 #> 10 The request being handled, the parent of what is published.
+#> 11                       Handlers of the prompts of browser().
 #>                                functions xeusr available
 #> 1              display(), display_data() 1.0.0     FALSE
 #> 2                         clear_output() 1.0.0     FALSE
@@ -87,6 +89,7 @@ xeusr_capabilities()
 #> 8                           error_data() 1.0.0     FALSE
 #> 9                            xeusr_log() 1.0.0     FALSE
 #> 10 parent_header(), with_parent_header() 1.0.0     FALSE
+#> 11                   on_browser_prompt() 1.1.0     FALSE
 
 if (xeusr_has_capability("comm")) {
   comm_info()

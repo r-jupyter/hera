@@ -98,7 +98,7 @@ for example when a widget is first shown, and call it in the test.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">local_mock_kernel</span><span class="op">(</span></span>
 <span>  capabilities <span class="op">=</span> <span class="va">xeusr_capability_table</span><span class="op">$</span><span class="va">capability</span>,</span>
-<span>  xeusr <span class="op">=</span> <span class="st">"1.0.0"</span>,</span>
+<span>  xeusr <span class="op">=</span> <span class="st">"1.1.0"</span>,</span>
 <span>  .local_envir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sys.parent.html" class="external-link">parent.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -172,6 +172,10 @@ those are is the kernel's to decide (see <code><a href="on_uncaught_error.html">
 error in a handler, or a jump to the <code>abort</code> restart, is a warning, once
 they all ran, where the kernel logs it: the other handlers run. Unlike
 the kernel, the mock doesn't hide the restarts the test establishes.</p></li>
+<li><p><code>$browser_prompt(frames = list())</code>: R stops at a browser prompt, and the
+handlers registered with <code><a href="on_browser_prompt.html">on_browser_prompt()</a></code> are called with <code>frames</code>, a
+list of lists with <code>call</code> and <code>env</code>, or with <code>NULL</code>: R goes on. An error in a
+handler is a warning, where the kernel logs it.</p></li>
 <li><p><code>$end_cell()</code>: the cell ends, and the options set with
 <code><a href="cell_options.html">cell_options()</a></code> are restored. It also happens when the mock goes away.</p></li>
 </ul></div>

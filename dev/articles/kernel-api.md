@@ -56,6 +56,7 @@ knitr::kable(caps[c("capability", "description", "functions", "xeusr")])
 | error_data | The structure of errors, as frontend extensions get it. | error_data() | 1.0.0 |
 | log | The kernel’s log, for messages that are not the notebook’s. | xeusr_log() | 1.0.0 |
 | parent_header | The request being handled, the parent of what is published. | parent_header(), with_parent_header() | 1.0.0 |
+| browser_prompt | Handlers of the prompts of browser(). | on_browser_prompt() | 1.1.0 |
 
 In a kernel, its `available` column says which the kernel provides;
 here, outside a kernel, none is. Code that adapts to the kernel tests
@@ -186,6 +187,29 @@ on_uncaught_error(function(condition) last <<- error_data(condition))
 
 Outside a kernel, it is an error. The mock gives a simplified structure,
 without cli’s markup or frames.
+
+### `browser_prompt`: where R stops
+
+[`on_browser_prompt()`](https://paon.science/hera/dev/reference/on_browser_prompt.md)
+calls a handler each time R stops at the prompt of
+[`browser()`](https://rdrr.io/r/base/browser.html), with the calls that
+led there and their environments, then with `NULL` when it goes on. What
+the handler sends reaches the frontend while R waits for the user, so a
+package can show the variables of the function that is being debugged.
+Handlers only observe, as those of
+[`on_uncaught_error()`](https://paon.science/hera/dev/reference/on_uncaught_error.md).
+
+``` r
+
+on_browser_prompt(function(frames) {
+  if (length(frames)) {
+    xeusr_log("Stopped in {.code {deparse1(frames[[1]]$call)}}.", level = "info")
+  }
+})
+```
+
+Outside a kernel, handlers are never called. The mock calls them with
+`kernel$browser_prompt(frames)`.
 
 ### `log`: the kernel’s log
 

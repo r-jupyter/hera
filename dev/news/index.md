@@ -2,6 +2,11 @@
 
 ## hera (development version)
 
+- [`on_browser_prompt()`](https://paon.science/hera/dev/reference/on_browser_prompt.md)
+  calls a function each time R stops at the prompt of
+  [`browser()`](https://rdrr.io/r/base/browser.html), with the calls
+  that led there, and when it goes on. It needs xeus-r 1.1.0.
+
 ## hera 1.0.0
 
 hera is now the package for extending the xeus-r kernel. It has its own
