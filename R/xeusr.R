@@ -120,7 +120,8 @@ xeusr_capability_table <- data.frame(
     "uncaught_error",
     "error_data",
     "log",
-    "parent_header"
+    "parent_header",
+    "browser_prompt"
   ),
   description = c(
     "Publish display data in the cell's output.",
@@ -132,7 +133,8 @@ xeusr_capability_table <- data.frame(
     "Handlers of the errors that terminate a cell.",
     "The structure of errors, as frontend extensions get it.",
     "The kernel's log, for messages that are not the notebook's.",
-    "The request being handled, the parent of what is published."
+    "The request being handled, the parent of what is published.",
+    "Handlers of the prompts of browser()."
   ),
   functions = c(
     "display(), display_data()",
@@ -144,9 +146,10 @@ xeusr_capability_table <- data.frame(
     "on_uncaught_error()",
     "error_data()",
     "xeusr_log()",
-    "parent_header(), with_parent_header()"
+    "parent_header(), with_parent_header()",
+    "on_browser_prompt()"
   ),
-  xeusr = "1.0.0"
+  xeusr = c(rep("1.0.0", 10), "1.1.0")
 )
 
 # The first xeus-r release with the kernel API.

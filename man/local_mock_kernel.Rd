@@ -6,7 +6,7 @@
 \usage{
 local_mock_kernel(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "1.0.0",
+  xeusr = "1.1.0",
   .local_envir = parent.frame()
 )
 }
@@ -90,6 +90,10 @@ those are is the kernel's to decide (see \code{\link[=on_uncaught_error]{on_unca
 error in a handler, or a jump to the \code{abort} restart, is a warning, once
 they all ran, where the kernel logs it: the other handlers run. Unlike
 the kernel, the mock doesn't hide the restarts the test establishes.
+\item \verb{$browser_prompt(frames = list())}: R stops at a browser prompt, and the
+handlers registered with \code{\link[=on_browser_prompt]{on_browser_prompt()}} are called with \code{frames}, a
+list of lists with \code{call} and \code{env}, or with \code{NULL}: R goes on. An error in a
+handler is a warning, where the kernel logs it.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }

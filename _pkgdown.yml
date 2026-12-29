@@ -45,6 +45,9 @@ reference:
     contents:
       - on_uncaught_error
       - error_data
+  - title: Debugging
+    contents:
+      - on_browser_prompt
   - title: Logging
     contents:
       - xeusr_log
