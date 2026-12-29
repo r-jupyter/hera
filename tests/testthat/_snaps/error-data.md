@@ -12,6 +12,6 @@
       error_data(simpleError("boom"))
     Condition
       Error in `error_data()`:
-      ! This xeus-r kernel (1.0.0) does not provide "error_data".
+      ! This xeus-r kernel (1.1.0) does not provide "error_data".
       i Update xeus-r to 1.0.0 or later.
 

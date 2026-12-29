@@ -67,6 +67,10 @@
 #'   error in a handler, or a jump to the `abort` restart, is a warning, once
 #'   they all ran, where the kernel logs it: the other handlers run. Unlike
 #'   the kernel, the mock doesn't hide the restarts the test establishes.
+#' * `$browser_prompt(frames = list())`: R stops at a browser prompt, and the
+#'   handlers registered with [on_browser_prompt()] are called with `frames`, a
+#'   list of lists with `call` and `env`, or with `NULL`: R goes on. An error in a
+#'   handler is a warning, where the kernel logs it.
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -99,7 +103,7 @@
 #' @export
 local_mock_kernel <- function(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "1.0.0",
+  xeusr = "1.1.0",
   .local_envir = parent.frame()
 ) {
   rlang::check_installed("jsonlite", "for the mock kernel.")
@@ -196,6 +200,11 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$on_uncaught_error(handler)
     }
   }
+  if ("browser_prompt" %in% capabilities) {
+    api$on_browser_prompt <- function(handler) {
+      kernel$on_browser_prompt(handler)
+    }
+  }
   api
 }
 
@@ -261,6 +270,20 @@ mock_kernel_new <- function() {
   }
   kernel$uncaught_error <- function(condition) {
     mock_call_handlers(error_handlers, list(condition), "An uncaught error")
+  }
+
+  # Handlers of browser prompts, in the order they were registered.
+  browser_handlers <- list()
+  kernel$on_browser_prompt <- function(handler) {
+    key <- next_id("br0w")
+    browser_handlers[[key]] <<- handler
+    invisible(function() {
+      browser_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$browser_prompt <- function(frames = list()) {
+    mock_call_handlers(browser_handlers, list(frames), "A browser prompt")
   }
 
   kernel$frontend_disconnect <- function(connection) {
