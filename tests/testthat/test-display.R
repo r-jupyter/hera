@@ -116,3 +116,82 @@ test_that("clear_output() forwards to the kernel, and does nothing outside", {
 
   expect_identical(sent$cleared, list(TRUE, FALSE))
 })
+
+test_that("display() and update_display() share an id", {
+  kernel <- local_mock_kernel()
+
+  expect_identical(display("one", id = "a"), "one")
+  expect_identical(update_display("two", "a", note = "n"), "two")
+  expect_null(display_data(list("text/plain" = "three"), id = "b"))
+  expect_null(update_display_data(list("text/plain" = "four"), id = "b"))
+  display("five")
+
+  outputs <- kernel$outputs()
+  expect_identical(
+    vapply(outputs, function(x) x$type, ""),
+    c(
+      "display_data",
+      "update_display_data",
+      "display_data",
+      "update_display_data",
+      "display_data"
+    )
+  )
+  expect_identical(
+    lapply(outputs, function(x) x$id),
+    list("a", "a", "b", "b", NULL)
+  )
+  expect_identical(outputs[[2L]]$data[["text/plain"]], '[1] "two"')
+  expect_identical(outputs[[2L]]$metadata, list(note = "n"))
+  expect_identical(outputs[[4L]]$data, list("text/plain" = "four"))
+})
+
+test_that("updating an id that nothing was shown with is an error", {
+  kernel <- local_mock_kernel()
+  display(1, id = "results")
+
+  # In another kernel
+  local({
+    local_mock_kernel()
+    expect_error(
+      update_display(2, id = "results"),
+      class = "hera_display_id_unknown"
+    )
+  })
+
+  expect_snapshot(error = TRUE, {
+    update_display(2, id = "resutls")
+    update_display_data(list("text/plain" = "2"), id = "resutls")
+  })
+  expect_length(kernel$outputs(), 1L)
+})
+
+test_that("a display id is a string", {
+  local_mock_kernel()
+
+  expect_snapshot(error = TRUE, {
+    display(1, id = 1)
+    display_data(id = "")
+    update_display(1, id = NULL)
+    update_display_data(id = c("a", "b"))
+  })
+})
+
+test_that("display ids need a kernel with the capability", {
+  kernel <- local_mock_kernel(capabilities = "display", xeusr = "1.0.0")
+
+  expect_snapshot(error = TRUE, {
+    display(1, id = "a")
+    update_display(1, id = "a")
+  })
+  expect_length(kernel$outputs(), 0L)
+})
+
+test_that("outside a kernel, update_display() prints", {
+  expect_output(display(1:3, id = "a"), "[1] 1 2 3", fixed = TRUE)
+  expect_output(update_display(4:5, id = "a"), "[1] 4 5", fixed = TRUE)
+  expect_error(
+    update_display_data(list("text/plain" = "hi"), id = "a"),
+    class = "hera_xeusr_unavailable"
+  )
+})

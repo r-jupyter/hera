@@ -19,7 +19,8 @@ hera moved here from xeus-r, where it was the kernel's own R code
 
 - `mime_bundle()` and `mime_types()`: representations of R objects in
   notebooks. Packages register methods for their classes.
-- `display()`, `display_data()` and `clear_output()`: the cell's output.
+- `display()`, `display_data()` and `clear_output()`: the cell's output, which
+  `update_display()` updates.
 - `comm_register_target()`, `comm_new()` and the other `comm_` functions:
   comms with the frontend, for example for widgets.
 - `cell_options()`: options for the current cell.
@@ -149,3 +150,4 @@ if (xeusr_has_capability("comm")) {
 | `error_data` | `error_data()` | 1.0.0 |
 | `log` | `xeusr_log()` | 1.0.0 |
 | `parent_header` | `parent_header()`, `with_parent_header()` | 1.0.0 |
+| `display_id` | `display(id =)`, `update_display()`, `display_data(id =)`, `update_display_data()` | 1.1.0 |

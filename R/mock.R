@@ -25,9 +25,10 @@
 #' `local_mock_kernel()` returns the mock, an object with these methods:
 #'
 #' * `$outputs()`: what R published in the cell's output, in order, each a
-#'   list with a `type`: `"display_data"`, with `data` and `metadata`, or
-#'   `"clear_output"`, with `wait`. Data and metadata are as a frontend
-#'   receives them, parsed from JSON.
+#'   list with a `type`: `"display_data"` or `"update_display_data"`, with
+#'   `data`, `metadata`, and `id` if there is one, or `"clear_output"`, with
+#'   `wait`. Data and metadata are as a frontend receives them, parsed from
+#'   JSON. An update is recorded after what it updates, which stays as it was.
 #' * `$logs()`: what was written to the kernel's log with [xeusr_log()], in
 #'   order, each a list with the `level` and the `message`. The mock writes
 #'   messages of every level.
@@ -99,7 +100,7 @@
 #' @export
 local_mock_kernel <- function(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "1.0.0",
+  xeusr = "1.1.0",
   .local_envir = parent.frame()
 ) {
   rlang::check_installed("jsonlite", "for the mock kernel.")
@@ -119,10 +120,14 @@ local_mock_kernel <- function(
 
   previous <- mock_kernel_state$api
   mock_kernel_state$api <- env
+  # Another kernel, where nothing was shown yet.
+  previous_ids <- display_ids$shown
+  display_ids$shown <- character()
   withr::defer(
     {
       kernel$end_cell()
       mock_kernel_state$api <- previous
+      display_ids$shown <- previous_ids
     },
     envir = .local_envir
   )
@@ -140,14 +145,27 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
   api <- list(
     info = function() list(xeusr = xeusr, capabilities = capabilities)
   )
+  publish_data <- function(type, data, metadata, id = NULL) {
+    output <- list(
+      type = type,
+      data = mock_json(mock_json_object(data)),
+      metadata = mock_json(mock_json_object(metadata))
+    )
+    output$id <- id
+    kernel$publish(output)
+    invisible(NULL)
+  }
   if ("display" %in% capabilities) {
     api$display_data <- function(data = NULL, metadata = NULL) {
-      kernel$publish(list(
-        type = "display_data",
-        data = mock_json(mock_json_object(data)),
-        metadata = mock_json(mock_json_object(metadata))
-      ))
-      invisible(NULL)
+      publish_data("display_data", data, metadata)
+    }
+  }
+  if ("display_id" %in% capabilities) {
+    api$display_data_with_id <- function(id, data = NULL, metadata = NULL) {
+      publish_data("display_data", data, metadata, id)
+    }
+    api$update_display_data <- function(id, data = NULL, metadata = NULL) {
+      publish_data("update_display_data", data, metadata, id)
     }
   }
   if ("clear_output" %in% capabilities) {
