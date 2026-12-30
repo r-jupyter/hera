@@ -10,7 +10,7 @@ outside a kernel.
 
 Useful links:
 
-- <https://r-jupyter.github.io/hera/>
+- <https://paon.science/hera/>
 
 - <https://github.com/r-jupyter/hera>
 

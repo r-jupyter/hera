@@ -9,10 +9,10 @@ extension fails quietly: a status item that never shows.
 
 This article shows how an R package tells what the frontends connected
 to the kernel support, with
-[`frontend_has()`](https://r-jupyter.github.io/hera/reference/frontend.md),
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+[`frontend_has()`](https://paon.science/hera/reference/frontend.md),
+[`frontend_capabilities()`](https://paon.science/hera/reference/frontend.md)
 and
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/reference/frontend.md),
+[`frontend_on_announce()`](https://paon.science/hera/reference/frontend.md),
 and how the core packages of [r-jupyter](https://github.com/r-jupyter)
 use them. The examples run in hera’s mock kernel, which plays the
 frontends.
@@ -26,21 +26,19 @@ library(hera)
 
 A frontend tells the kernel what it supports when it connects, over a
 comm to the `r-jupyter.frontend-capabilities` target that xeus-r
-registers at startup. In JupyterLab, the
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-plugin announces for the extensions that register with it: each names
-the protocols it implements, by the name of its comm target or MIME
-type, with their versions. The plugin also announces itself, so that a
-kernel can tell it is there when no extension registered anything.
+registers at startup. In JupyterLab, each extension announces for
+itself: it names the protocols it implements, by the name of its comm
+target or MIME type, with their versions. It also announces the frontend
+capabilities protocol, so that a kernel can tell a frontend that says
+what it supports from one that says nothing.
 
 The protocol knows nothing of R: other kernels can speak it too. It is
-documented in the plugin’s
-[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md).
+documented in hera’s
+[PROTOCOL.md](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md).
 
-Each connection announces separately: a notebook and a console on the
-same kernel are two connections, and so are two browser pages.
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/reference/frontend.md)
-lists what each announced:
+Each extension announces separately, and so does each browser page:
+[`frontend_capabilities()`](https://paon.science/hera/reference/frontend.md)
+lists the announcements, whose number isn’t the number of frontends:
 
 ``` r
 
@@ -50,14 +48,23 @@ local({
     "r-jupyter.frontend-capabilities" = list(protocols = 1L),
     "r-jupyter.statusbar" = list(protocols = 1L)
   ))
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = 1L),
+    "r-jupyter.notifications" = list(protocols = 1L)
+  ))
 
   str(frontend_capabilities())
 })
-#> List of 1
+#> List of 2
 #>  $ fr0n0000000000000000000000000001:List of 2
 #>   ..$ r-jupyter.frontend-capabilities:List of 1
 #>   .. ..$ protocols: int 1
 #>   ..$ r-jupyter.statusbar            :List of 1
+#>   .. ..$ protocols: int 1
+#>  $ fr0n0000000000000000000000000002:List of 2
+#>   ..$ r-jupyter.frontend-capabilities:List of 1
+#>   .. ..$ protocols: int 1
+#>   ..$ r-jupyter.notifications        :List of 1
 #>   .. ..$ protocols: int 1
 ```
 
@@ -67,8 +74,8 @@ finished.
 
 ## Will a frontend show it?
 
-[`frontend_has()`](https://r-jupyter.github.io/hera/reference/frontend.md)
-tests whether at least one connection announced a capability, and, with
+[`frontend_has()`](https://paon.science/hera/reference/frontend.md)
+tests whether at least one announcement has a capability, and, with
 `protocol`, a version of its protocol:
 
 ``` r
@@ -89,11 +96,10 @@ local({
 ```
 
 A frontend that announces nothing may still show what R sends: it has no
-plugin to say so, as JupyterLab without
-jupyterlab-frontend-capabilities, or it is a headless run, with
-papermill or nbconvert. So `FALSE` means “no frontend said so”, not “no
-frontend will”. Packages tell the two apart with the plugin’s own
-announcement. This is how
+extension to say so, or it is a headless run, with papermill or
+nbconvert. So `FALSE` means “no frontend said so”, not “no frontend
+will”. Packages tell the two apart with the announcement of the frontend
+capabilities protocol. This is how
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 decides whether to send a notification, or signal it as a message, as it
 does outside a kernel:
@@ -112,7 +118,7 @@ notification_shown <- function() {
 
 A frontend that connects after R sent something hasn’t seen it: a status
 item created before the page was reloaded, for example.
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+[`frontend_on_announce()`](https://paon.science/hera/reference/frontend.md)
 calls a handler each time a connection announces its capabilities, or
 changes them: when it connects, and when the kernel restarts. A package
 with state sends it again:
@@ -141,7 +147,7 @@ shows its items again: it registers the handler when it loads, and opens
 the comm of each item again for a frontend that says it shows status
 items. What a handler sends over comms reaches every connected frontend.
 
-[`frontend_on_announce()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+[`frontend_on_announce()`](https://paon.science/hera/reference/frontend.md)
 returns a function that stops the handler. An error in a handler is
 logged by the kernel, and doesn’t stop the others.
 
@@ -152,7 +158,7 @@ core packages of r-jupyter, as tidyverse does its own: hera,
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 and [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar).
 It knows each feature’s two pieces, and reads
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/reference/frontend.md)
 to say what works in the notebook:
 [`library(jupyter)`](https://rdrr.io/r/base/library.html) says so in its
 startup message, and `jupyter_sitrep()` details each feature, the
@@ -166,31 +172,40 @@ install what is missing.
 | Items in the status bar | [jupyter.statusbar](https://github.com/r-jupyter/jupyter.statusbar) | [jupyterlab-r-statusbar](https://github.com/r-jupyter/jupyterlab-r-statusbar) |
 
 [jupyterlab-r](https://github.com/r-jupyter/jupyterlab-r) installs the
-extensions, with jupyterlab-frontend-capabilities.
+extensions.
 
 ## For your own extension
 
-To be part of this, an extension registers the protocols it implements
-with jupyterlab-frontend-capabilities, under the name of its comm target
-or MIME type, and the R package tests that name with
-[`frontend_has()`](https://r-jupyter.github.io/hera/reference/frontend.md).
-The plugin’s README shows how, in TypeScript.
+To be part of this, an extension announces the protocols it implements,
+under the name of its comm target or MIME type, and the R package tests
+that name with
+[`frontend_has()`](https://paon.science/hera/reference/frontend.md). In
+TypeScript, copy
+[`src/capabilities.ts`](https://github.com/r-jupyter/jupyterlab-r-statusbar/blob/main/src/capabilities.ts)
+of any of r-jupyter’s extensions, which has nothing specific to them:
+
+``` ts
+const announcer = new CapabilityAnnouncer({
+  'my-extension.target': { protocols: [1] }
+});
+// For each notebook, once its comm targets are registered
+announcer.watch(panel.sessionContext);
+```
 
 ## Without the capability
 
 In kernels without the `frontend_capabilities` capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/reference/xeusr_capabilities.md)),
+[`xeusr_capabilities()`](https://paon.science/hera/reference/xeusr_capabilities.md)),
 and outside a kernel, there are no frontends:
-[`frontend_capabilities()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+[`frontend_capabilities()`](https://paon.science/hera/reference/frontend.md)
 is empty,
-[`frontend_has()`](https://r-jupyter.github.io/hera/reference/frontend.md)
-is `FALSE`, and handlers are never called. Your code runs the same,
-which is what the pattern of jupyter.notifications above relies on.
+[`frontend_has()`](https://paon.science/hera/reference/frontend.md) is
+`FALSE`, and handlers are never called. Your code runs the same, which
+is what the pattern of jupyter.notifications above relies on.
 
-See
-[`?frontend_has`](https://r-jupyter.github.io/hera/reference/frontend.md)
+See [`?frontend_has`](https://paon.science/hera/reference/frontend.md)
 for the functions,
-[`vignette("comms")`](https://r-jupyter.github.io/hera/articles/comms.md)
-for comms, and
-[`vignette("kernel-api")`](https://r-jupyter.github.io/hera/articles/kernel-api.md)
+[`vignette("comms")`](https://paon.science/hera/articles/comms.md) for
+comms, and
+[`vignette("kernel-api")`](https://paon.science/hera/articles/kernel-api.md)
 for the kernel’s capabilities.

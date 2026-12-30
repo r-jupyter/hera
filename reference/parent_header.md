@@ -3,8 +3,8 @@
 `parent_header()` gives the header of the Jupyter message that the
 kernel is handling: the `execute_request` of the cell that runs, or, in
 a handler of a comm (see
-[comms](https://r-jupyter.github.io/hera/reference/comms.md)), the
-`comm_msg` or `comm_open` that called it.
+[comms](https://paon.science/hera/reference/comms.md)), the `comm_msg`
+or `comm_open` that called it.
 
 What R publishes meanwhile, its text, displays and errors, has that
 message as parent. A frontend can route it from there: output widgets,
@@ -18,7 +18,7 @@ notebook what the handler prints, displays or raises: with the header of
 a cell that ran, it shows in that cell's output.
 
 They need a kernel with the `parent_header` capability (see
-[`xeusr_capabilities()`](https://r-jupyter.github.io/hera/reference/xeusr_capabilities.md)):
+[`xeusr_capabilities()`](https://paon.science/hera/reference/xeusr_capabilities.md)):
 elsewhere, it is an error.
 
 ## Usage

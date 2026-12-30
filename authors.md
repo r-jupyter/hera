@@ -14,12 +14,12 @@ Source:
 [`DESCRIPTION`](https://github.com/r-jupyter/hera/blob/main/DESCRIPTION)
 
 François R (2026). *hera: Extend the 'xeus-r' 'Jupyter' Kernel*. R
-package version 1.0.0, <https://r-jupyter.github.io/hera/>.
+package version 1.1.0, <https://paon.science/hera/>.
 
     @Manual{,
       title = {hera: Extend the 'xeus-r' 'Jupyter' Kernel},
       author = {Romain François},
       year = {2026},
-      note = {R package version 1.0.0},
-      url = {https://r-jupyter.github.io/hera/},
+      note = {R package version 1.1.0},
+      url = {https://paon.science/hera/},
     }

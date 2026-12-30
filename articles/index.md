@@ -3,10 +3,10 @@
 ### Articles
 
 - [A peacock in your notebook: rich
-  representations](https://r-jupyter.github.io/hera/articles/representations.md):
+  representations](https://paon.science/hera/articles/representations.md):
 - [Comms: talking to the
-  frontend](https://r-jupyter.github.io/hera/articles/comms.md):
+  frontend](https://paon.science/hera/articles/comms.md):
 - [Frontends: what the notebook
-  supports](https://r-jupyter.github.io/hera/articles/frontends.md):
+  supports](https://paon.science/hera/articles/frontends.md):
 - [The kernel's API:
-  capabilities](https://r-jupyter.github.io/hera/articles/kernel-api.md):
+  capabilities](https://paon.science/hera/articles/kernel-api.md):

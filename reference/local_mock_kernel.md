@@ -12,7 +12,7 @@ xeus-r, so a test sees what a frontend would receive.
 
 It does not run cells, capture plots, or check messages against
 Jupyter's schema.
-[`error_data()`](https://r-jupyter.github.io/hera/reference/error_data.md)
+[`error_data()`](https://paon.science/hera/reference/error_data.md)
 gives a simplified structure: the error and its causes, with their
 class, call and message, without cli's markup, frames or locations,
 which only the kernel recovers.
@@ -27,7 +27,7 @@ for example when a widget is first shown, and call it in the test.
 ``` r
 local_mock_kernel(
   capabilities = xeusr_capability_table$capability,
-  xeusr = "1.0.0",
+  xeusr = "1.1.0",
   .local_envir = parent.frame()
 )
 ```
@@ -38,7 +38,7 @@ local_mock_kernel(
 
   The capabilities the mock kernel provides, all those that hera knows
   by default (see
-  [`xeusr_capabilities()`](https://r-jupyter.github.io/hera/reference/xeusr_capabilities.md)).
+  [`xeusr_capabilities()`](https://paon.science/hera/reference/xeusr_capabilities.md)).
   Fewer capabilities simulate an older or partial kernel.
 
 - xeusr:
@@ -58,24 +58,25 @@ The mock, invisibly.
 `local_mock_kernel()` returns the mock, an object with these methods:
 
 - `$outputs()`: what R published in the cell's output, in order, each a
-  list with a `type`: `"display_data"`, with `data` and `metadata`, or
-  `"clear_output"`, with `wait`. Data and metadata are as a frontend
-  receives them, parsed from JSON.
+  list with a `type`: `"display_data"` or `"update_display_data"`, with
+  `data`, `metadata`, and `id` if there is one, or `"clear_output"`,
+  with `wait`. Data and metadata are as a frontend receives them, parsed
+  from JSON. An update is recorded after what it updates, which stays as
+  it was.
 
 - `$logs()`: what was written to the kernel's log with
-  [`xeusr_log()`](https://r-jupyter.github.io/hera/reference/xeusr_log.md),
-  in order, each a list with the `level` and the `message`. The mock
-  writes messages of every level.
+  [`xeusr_log()`](https://paon.science/hera/reference/xeusr_log.md), in
+  order, each a list with the `level` and the `message`. The mock writes
+  messages of every level.
 
 - `$parent_header()`: the header of the request being handled, as
-  [`parent_header()`](https://r-jupyter.github.io/hera/reference/parent_header.md)
+  [`parent_header()`](https://paon.science/hera/reference/parent_header.md)
   gives it: a cell's, always the same one, or that of the frontend's
   message while R handles it.
 
 - `$comms(target_name = NULL)`: the comms of one target, or all of them,
   whether R or the frontend created them. Each comm has the interface
-  described in
-  [comms](https://r-jupyter.github.io/hera/reference/comms.md).
+  described in [comms](https://paon.science/hera/reference/comms.md).
 
 - `$sent(comm)`: the messages R sent through `comm`, in order, each a
   list with a `type`, `"open"`, `"send"` or `"close"`, and `data`,
@@ -86,7 +87,7 @@ The mock, invisibly.
 - `$frontend_open(target_name, data = NULL, metadata = NULL)`: the
   frontend opens a comm to `target_name`, whose callback, registered
   with
-  [`comm_register_target()`](https://r-jupyter.github.io/hera/reference/comms.md),
+  [`comm_register_target()`](https://paon.science/hera/reference/comms.md),
   R calls. Returns the comm, invisibly.
 
 - `$frontend_send(comm, data = NULL, metadata = NULL, buffers = list())`:
@@ -99,11 +100,11 @@ The mock, invisibly.
 
 - `$frontend_announce(capabilities = list(), connection = NULL)`: a
   frontend connection announces its capabilities (see
-  [`frontend_has()`](https://r-jupyter.github.io/hera/reference/frontend.md)),
+  [`frontend_has()`](https://paon.science/hera/reference/frontend.md)),
   a named list such as
   `list("r-jupyter.statusbar" = list(protocols = 1))`. The handlers
   registered with
-  [`frontend_on_announce()`](https://r-jupyter.github.io/hera/reference/frontend.md)
+  [`frontend_on_announce()`](https://paon.science/hera/reference/frontend.md)
   are called; an error in one is a warning, where the kernel logs it. A
   new connection by default, or an existing one, whose announcement it
   replaces. Returns the connection's id, invisibly.
@@ -113,18 +114,25 @@ The mock, invisibly.
 
 - `$uncaught_error(condition)`: an error terminates the cell, and the
   handlers registered with
-  [`on_uncaught_error()`](https://r-jupyter.github.io/hera/reference/on_uncaught_error.md)
+  [`on_uncaught_error()`](https://paon.science/hera/reference/on_uncaught_error.md)
   are called, from where the test calls it: called from a calling
   handler, they see the stack of the error. It plays an error the kernel
   would report: which errors those are is the kernel's to decide (see
-  [`on_uncaught_error()`](https://r-jupyter.github.io/hera/reference/on_uncaught_error.md)).
+  [`on_uncaught_error()`](https://paon.science/hera/reference/on_uncaught_error.md)).
   An error in a handler, or a jump to the `abort` restart, is a warning,
   once they all ran, where the kernel logs it: the other handlers run.
   Unlike the kernel, the mock doesn't hide the restarts the test
   establishes.
 
+- `$browser_prompt(frames = list())`: R stops at a browser prompt, and
+  the handlers registered with
+  [`on_browser_prompt()`](https://paon.science/hera/reference/on_browser_prompt.md)
+  are called with `frames`, a list of lists with `call` and `env`, or
+  with `NULL`: R goes on. An error in a handler is a warning, where the
+  kernel logs it.
+
 - `$end_cell()`: the cell ends, and the options set with
-  [`cell_options()`](https://r-jupyter.github.io/hera/reference/cell_options.md)
+  [`cell_options()`](https://paon.science/hera/reference/cell_options.md)
   are restored. It also happens when the mock goes away.
 
 ## Examples

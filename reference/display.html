@@ -3,15 +3,15 @@
 representations mime_bundle() produces for it, as the kernel shows the
 value of a cell. Outside a xeus-r kernel, it prints the object."><meta property="og:description" content="display() shows an object in the cell's output, with the
 representations mime_bundle() produces for it, as the kernel shows the
-value of a cell. Outside a xeus-r kernel, it prints the object."><meta property="og:image" content="https://r-jupyter.github.io/hera/logo.svg"><script defer src="../doc-popup.js"></script></head><body>
+value of a cell. Outside a xeus-r kernel, it prints the object."><meta property="og:image" content="https://paon.science/hera/logo.svg"><script defer src="../doc-popup.js"></script></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
-
+    <a class="external-link rj-home" href="https://paon.science/" aria-label="paon.science: the R in Jupyter" title="paon.science: the R in Jupyter"></a>
     <a class="navbar-brand me-2" href="../index.html">hera</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,26 +31,11 @@ value of a cell. Outside a xeus-r kernel, it prints the object."><meta property=
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-features" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Features</button>
-  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-features"><li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/">All features</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#errors">Errors as panels</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#display">Rich representations</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#notifications">Notifications</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#statusbar">The status bar</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#progress">Progress</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#htmlwidgets">htmlwidgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#widgets">Jupyter widgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#conflicted">Conflicts</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch"><li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://r-jupyter.github.io/" aria-label="The website of r-jupyter">r-jupyter</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/r-jupyter/hera/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -72,7 +57,9 @@ value of a cell. Outside a xeus-r kernel, it prints the object.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">display</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span>, mimetypes <span class="op">=</span> <span class="fu"><a href="mime_types.html">mime_types</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">display</span><span class="op">(</span><span class="va">obj</span>, <span class="va">...</span>, mimetypes <span class="op">=</span> <span class="fu"><a href="mime_types.html">mime_types</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span>, id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">update_display</span><span class="op">(</span><span class="va">obj</span>, <span class="va">id</span>, <span class="va">...</span>, mimetypes <span class="op">=</span> <span class="fu"><a href="mime_types.html">mime_types</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -92,18 +79,43 @@ entries for the display message.</p></dd>
 <dd><p>MIME types to represent <code>obj</code> as. Types it cannot be
 represented as are left out.</p></dd>
 
+
+<dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
+<dd><p>A string that identifies the output, to update it later. <code>NULL</code>,
+the default of <code>display()</code>, for an output that isn't updated.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>obj</code>, invisibly.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With an <code>id</code>, <code>update_display()</code> can later replace what <code>display()</code> showed,
+where it is, from the same cell or another one.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="updating-an-output">Updating an output<a class="anchor" aria-label="anchor" href="#updating-an-output"></a></h2>
+
+
+<p>An <code>id</code> is a string that you choose. <code>update_display()</code> updates every output
+shown with it. It is an error, of class <code>hera_display_id_unknown</code>, to
+update an <code>id</code> that nothing was shown with in this R session.</p>
+<p><code>display()</code> always shows a new output, also when the <code>id</code> was already used.
+JupyterLab then shows the new object in the earlier outputs too.</p>
+<p>Notebooks don't save ids: run the cells again to update the outputs of a
+notebook that was closed.</p>
+<p>This needs xeus-r 1.1.0 or later. It doesn't apply to plots drawn on a
+graphics device, such as those of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: see <code><a href="display_data.html">clear_output()</a></code> to redraw
+them.</p>
+    </div>
+    <div class="section level2">
     <h2 id="outside-a-kernel">Outside a kernel<a class="anchor" aria-label="anchor" href="#outside-a-kernel"></a></h2>
 
 
-<p><code>display()</code> and <code><a href="display_data.html">clear_output()</a></code> are meant for Jupyter notebooks with the
-xeus-r kernel. Outside a kernel, they fall back to printing the object
-and to doing nothing, and say so once per session in interactive
+<p><code>display()</code>, <code>update_display()</code> and <code><a href="display_data.html">clear_output()</a></code> are meant for Jupyter
+notebooks with the xeus-r kernel. Outside a kernel, the first two fall back
+to printing the object, and <code><a href="display_data.html">clear_output()</a></code> to doing nothing. They say so once per session in interactive
 sessions. Set <code>options(hera.verbosity = "quiet")</code> to silence the message,
 or <code>"verbose"</code> to show it at every call, as <code>lifecycle_verbosity</code> does for
 deprecations.</p>
@@ -124,6 +136,12 @@ deprecations.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hornet Sportabout 18.7   8  360 175 3.15 3.440 17.02  0  0    3    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Valiant           18.1   6  225 105 2.76 3.460 20.22  1  0    3    1</span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Replaces the first output in a notebook</span></span></span>
+<span class="r-in"><span><span class="fu">display</span><span class="op">(</span><span class="st">"Working..."</span>, id <span class="op">=</span> <span class="st">"status"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Working..."</span>
+<span class="r-in"><span><span class="fu">update_display</span><span class="op">(</span><span class="st">"Done."</span>, id <span class="op">=</span> <span class="st">"status"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Done."</span>
+<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -131,7 +149,7 @@ deprecations.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Part of <a href="https://r-jupyter.github.io/" class="external-link">r-jupyter</a>: R as a first-class citizen in Jupyter.</p>
+  <p>Part of <a href="https://paon.science/" class="external-link">paon.science</a>: the R in Jupyter.</p>
 </div>
 
 <div class="pkgdown-footer-right">

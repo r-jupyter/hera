@@ -12,7 +12,7 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Extend the xeus-r Jupyter Kernel">
 <meta name="description" content="Extension points for the xeus-r Jupyter kernel for R. Packages and notebooks use them to give R objects rich representations, publish display data, and communicate with the front end through comms. Loading the package has no side effects, and its functions degrade gracefully outside a kernel.">
 <meta property="og:description" content="Extension points for the xeus-r Jupyter kernel for R. Packages and notebooks use them to give R objects rich representations, publish display data, and communicate with the front end through comms. Loading the package has no side effects, and its functions degrade gracefully outside a kernel.">
-<meta property="og:image" content="https://r-jupyter.github.io/hera/logo.svg">
+<meta property="og:image" content="https://paon.science/hera/logo.svg">
 <script defer src="doc-popup.js"></script>
 </head>
 <body>
@@ -20,10 +20,10 @@
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
-
+    <a class="external-link rj-home" href="https://paon.science/" aria-label="paon.science: the R in Jupyter" title="paon.science: the R in Jupyter"></a>
     <a class="navbar-brand me-2" href="index.html">hera</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,22 +49,6 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-features" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Features</button>
-  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-features">
-<li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/">All features</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#errors">Errors as panels</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#display">Rich representations</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#notifications">Notifications</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#statusbar">The status bar</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#progress">Progress</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#htmlwidgets">htmlwidgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#widgets">Jupyter widgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#conflicted">Conflicts</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
 <li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
@@ -72,7 +56,6 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://r-jupyter.github.io/" aria-label="The website of r-jupyter">r-jupyter</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/r-jupyter/hera/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -95,7 +78,7 @@
 <li>
 <code><a href="reference/mime_types.html">mime_bundle()</a></code> and <code><a href="reference/mime_types.html">mime_types()</a></code>: representations of R objects in notebooks. Packages register methods for their classes.</li>
 <li>
-<code><a href="reference/display.html">display()</a></code>, <code><a href="reference/display_data.html">display_data()</a></code> and <code><a href="reference/display_data.html">clear_output()</a></code>: the cell’s output.</li>
+<code><a href="reference/display.html">display()</a></code>, <code><a href="reference/display_data.html">display_data()</a></code> and <code><a href="reference/display_data.html">clear_output()</a></code>: the cell’s output, which <code><a href="reference/display.html">update_display()</a></code> updates.</li>
 <li>
 <code><a href="reference/comms.html">comm_register_target()</a></code>, <code><a href="reference/comms.html">comm_new()</a></code> and the other <code>comm_</code> functions: comms with the frontend, for example for widgets.</li>
 <li>
@@ -116,7 +99,7 @@
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-jupyter.github.io/hera/">hera</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://paon.science/hera/">hera</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># TRUE in a xeus-r notebook, FALSE elsewhere</span></span>
 <span><span class="fu"><a href="reference/is_xeusr.html">is_xeusr</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -138,8 +121,8 @@
 <span>    metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>The article <a href="https://r-jupyter.github.io/hera/articles/representations.html">A peacock in your notebook</a> (<code><a href="articles/representations.html">vignette("representations", package = "hera")</a></code>) walks through an example, from plain text to a picture that fans out.</p>
-<p>More articles on the site: <a href="https://r-jupyter.github.io/hera/articles/comms.html">Comms</a>, to talk with the frontend; <a href="https://r-jupyter.github.io/hera/articles/frontends.html">Frontends</a>, to tell what the notebook supports; and <a href="https://r-jupyter.github.io/hera/articles/kernel-api.html">The kernel’s API</a>, each capability of xeus-r that hera uses.</p>
+<p>The article <a href="https://paon.science/hera/articles/representations.html">A peacock in your notebook</a> (<code><a href="articles/representations.html">vignette("representations", package = "hera")</a></code>) walks through an example, from plain text to a picture that fans out.</p>
+<p>More articles on the site: <a href="https://paon.science/hera/articles/comms.html">Comms</a>, to talk with the frontend; <a href="https://paon.science/hera/articles/frontends.html">Frontends</a>, to tell what the notebook supports; and <a href="https://paon.science/hera/articles/kernel-api.html">The kernel’s API</a>, each capability of xeus-r that hera uses.</p>
 </div>
 <div class="section level2">
 <h2 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a>
@@ -240,6 +223,13 @@
 </td>
 <td>1.0.0</td>
 </tr>
+<tr>
+<td><code>display_id</code></td>
+<td>
+<code>display(id =)</code>, <code><a href="reference/display.html">update_display()</a></code>, <code>display_data(id =)</code>, <code><a href="reference/display_data.html">update_display_data()</a></code>
+</td>
+<td>1.1.0</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -290,7 +280,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Part of <a href="https://r-jupyter.github.io/" class="external-link">r-jupyter</a>: R as a first-class citizen in Jupyter.</p>
+  <p>Part of <a href="https://paon.science/" class="external-link">paon.science</a>: the R in Jupyter.</p>
 </div>
 
 <div class="pkgdown-footer-right">

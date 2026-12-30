@@ -17,10 +17,10 @@
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
-
+    <a class="external-link rj-home" href="https://paon.science/" aria-label="paon.science: the R in Jupyter" title="paon.science: the R in Jupyter"></a>
     <a class="navbar-brand me-2" href="../index.html">hera</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,22 +46,6 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-features" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Features</button>
-  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-features">
-<li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/">All features</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#errors">Errors as panels</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#display">Rich representations</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#notifications">Notifications</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#statusbar">The status bar</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#progress">Progress</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#htmlwidgets">htmlwidgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#widgets">Jupyter widgets</a></li>
-    <li><a class="external-link dropdown-item" href="https://r-jupyter.github.io/features/#conflicted">Conflicts</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
 <li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
@@ -69,7 +53,6 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://r-jupyter.github.io/" aria-label="The website of r-jupyter">r-jupyter</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/r-jupyter/hera/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -98,7 +81,7 @@ code, its API, each of which belongs to a <em>capability</em>. This
 article explains how that works, and lists each capability with the hera
 functions that use it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-jupyter.github.io/hera/">hera</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://paon.science/hera/">hera</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="how-hera-talks-to-the-kernel">How hera talks to the kernel<a class="anchor" aria-label="anchor" href="#how-hera-talks-to-the-kernel"></a>
 </h2>
@@ -130,10 +113,10 @@ first xeus-r release that provides them:</p>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">caps</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"capability"</span>, <span class="st">"description"</span>, <span class="st">"functions"</span>, <span class="st">"xeusr"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="17%">
-<col width="47%">
-<col width="30%">
-<col width="4%">
+<col width="13%">
+<col width="36%">
+<col width="46%">
+<col width="3%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">capability</th>
@@ -207,6 +190,19 @@ published.</td>
 <td align="left">parent_header(), with_parent_header()</td>
 <td align="left">1.0.0</td>
 </tr>
+<tr class="odd">
+<td align="left">browser_prompt</td>
+<td align="left">Handlers of the prompts of browser().</td>
+<td align="left">on_browser_prompt()</td>
+<td align="left">1.1.0</td>
+</tr>
+<tr class="even">
+<td align="left">display_id</td>
+<td align="left">Outputs shown under an id, and updated later.</td>
+<td align="left">display(id =), update_display(), display_data(id =),
+update_display_data()</td>
+<td align="left">1.1.0</td>
+</tr>
 </tbody>
 </table>
 <p>In a kernel, its <code>available</code> column says which the kernel
@@ -231,6 +227,22 @@ representations made elsewhere, named by MIME type. Outside a kernel,
 an error, as there is nowhere to publish.</p>
 <p>See <code><a href="../articles/representations.html">vignette("representations")</a></code> for giving a class its
 own representations.</p>
+</div>
+<div class="section level3">
+<h3 id="display_id-updating-an-output">
+<code>display_id</code>: updating an output<a class="anchor" aria-label="anchor" href="#display_id-updating-an-output"></a>
+</h3>
+<p><code><a href="../reference/display.html">display()</a></code> and <code><a href="../reference/display_data.html">display_data()</a></code> take an
+<code>id</code>, a string. <code><a href="../reference/display.html">update_display()</a></code> and
+<code><a href="../reference/display_data.html">update_display_data()</a></code> replace what was shown with it, where
+it is in the notebook, from the same cell or another one:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/display.html">display</a></span><span class="op">(</span><span class="st">"Working..."</span>, id <span class="op">=</span> <span class="st">"status"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/display.html">update_display</a></span><span class="op">(</span><span class="st">"Done."</span>, id <span class="op">=</span> <span class="st">"status"</span><span class="op">)</span></span></code></pre></div>
+<p>Updating an <code>id</code> that nothing was shown with is an error.
+In a package, make ids that no other code uses, for example with the
+package’s name in them. Outside a kernel, <code><a href="../reference/display.html">update_display()</a></code>
+prints the object, as <code><a href="../reference/display.html">display()</a></code> does.</p>
 </div>
 <div class="section level3">
 <h3 id="clear_output-clearing-the-cells-output">
@@ -302,7 +314,7 @@ it found there as <code>reason</code>, and whether the code is only
 <code>incomplete</code> (see <code><a href="../reference/on_uncaught_error.html">on_uncaught_error()</a></code>): a
 package can explain a mistake it recognises, such as code from another
 language.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/on_uncaught_error.html">on_uncaught_error</a></span><span class="op">(</span></span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">condition</span><span class="op">)</span> <span class="fu"><a href="../reference/display.html">display</a></span><span class="op">(</span><span class="st">"This looks like Python."</span><span class="op">)</span>,</span>
 <span>  class <span class="op">=</span> <span class="st">"xeusr_parse_error"</span></span>
@@ -321,11 +333,30 @@ to it. From a handler of <code><a href="../reference/on_uncaught_error.html">on_
 are those of the error’s stack, with where each is in the notebook; for
 any other condition, those of the trace it carries, such as rlang’s. A
 package keeps the last error this way:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">last</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
 <span><span class="fu"><a href="../reference/on_uncaught_error.html">on_uncaught_error</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">condition</span><span class="op">)</span> <span class="va">last</span> <span class="op">&lt;&lt;-</span> <span class="fu"><a href="../reference/error_data.html">error_data</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Outside a kernel, it is an error. The mock gives a simplified
 structure, without cli’s markup or frames.</p>
+</div>
+<div class="section level3">
+<h3 id="browser_prompt-where-r-stops">
+<code>browser_prompt</code>: where R stops<a class="anchor" aria-label="anchor" href="#browser_prompt-where-r-stops"></a>
+</h3>
+<p><code><a href="../reference/on_browser_prompt.html">on_browser_prompt()</a></code> calls a handler each time R stops at
+the prompt of <code><a href="https://rdrr.io/r/base/browser.html" class="external-link">browser()</a></code>, with the calls that led there and
+their environments, then with <code>NULL</code> when it goes on. What
+the handler sends reaches the frontend while R waits for the user, so a
+package can show the variables of the function that is being debugged.
+Handlers only observe, as those of <code><a href="../reference/on_uncaught_error.html">on_uncaught_error()</a></code>.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/on_browser_prompt.html">on_browser_prompt</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">frames</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">frames</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/xeusr_log.html">xeusr_log</a></span><span class="op">(</span><span class="st">"Stopped in {.code {deparse1(frames[[1]]$call)}}."</span>, level <span class="op">=</span> <span class="st">"info"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<p>Outside a kernel, handlers are never called. The mock calls them with
+<code>kernel$browser_prompt(frames)</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="log-the-kernels-log">
@@ -338,7 +369,7 @@ is written if its level is within the kernel’s,
 <code>options(xeusr.log_level = )</code>, the
 <code>XEUS_R_LOG_LEVEL</code> environment variable or
 <code>"warning"</code>; above it, the message isn’t built.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/xeusr_log.html">xeusr_log</a></span><span class="op">(</span><span class="st">"Can't reach {.url {url}}, retrying."</span>, level <span class="op">=</span> <span class="st">"warning"</span><span class="op">)</span></span></code></pre></div>
 <p>Outside a kernel, nothing is written. The mock keeps the messages of
 every level: <code>kernel$logs()</code>.</p>
@@ -353,12 +384,12 @@ comm’s handler, the <code>comm_msg</code> that called it. It is the
 parent of all that R publishes meanwhile, so a frontend can route that
 output: jupyter.widgets’ <code>Output()</code> gives the frontend its
 <code>msg_id</code> to capture it.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/parent_header.html">parent_header</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">msg_id</span></span></code></pre></div>
 <p>No cell sent the message that calls a comm’s handler, so what the
 handler prints, displays or raises doesn’t show in the notebook. Keep
 the header of a cell, and run the handler’s code with it:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/parent_header.html">parent_header</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">comm</span><span class="op">$</span><span class="fu">on_message</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">message</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/parent_header.html">with_parent_header</a></span><span class="op">(</span><span class="va">cell</span>, <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"In the output of the cell"</span><span class="op">)</span><span class="op">)</span></span>
@@ -373,7 +404,7 @@ request, and each message from the frontend is its own.</p>
 <p><code><a href="../reference/local_mock_kernel.html">local_mock_kernel()</a></code> provides every capability hera
 knows, for the rest of a test, or those you name: test how your code
 behaves in a kernel that lacks one.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/local_mock_kernel.html">local_mock_kernel</a></span><span class="op">(</span>capabilities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"display"</span>, <span class="st">"text_plain"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -399,7 +430,7 @@ kernel.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Part of <a href="https://r-jupyter.github.io/" class="external-link">r-jupyter</a>: R as a first-class citizen in Jupyter.</p>
+  <p>Part of <a href="https://paon.science/" class="external-link">paon.science</a>: the R in Jupyter.</p>
 </div>
 
 <div class="pkgdown-footer-right">
