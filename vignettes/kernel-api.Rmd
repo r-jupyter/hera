@@ -168,6 +168,25 @@ on_uncaught_error(function(condition) last <<- error_data(condition))
 Outside a kernel, it is an error. The mock gives a simplified structure,
 without cli's markup or frames.
 
+### `browser_prompt`: where R stops
+
+`on_browser_prompt()` calls a handler each time R stops at the prompt of
+`browser()`, with the calls that led there and their environments, then with
+`NULL` when it goes on. What the handler sends reaches the frontend while R
+waits for the user, so a package can show the variables of the function that
+is being debugged. Handlers only observe, as those of `on_uncaught_error()`.
+
+```{r, eval = FALSE}
+on_browser_prompt(function(frames) {
+  if (length(frames)) {
+    xeusr_log("Stopped in {.code {deparse1(frames[[1]]$call)}}.", level = "info")
+  }
+})
+```
+
+Outside a kernel, handlers are never called. The mock calls them with
+`kernel$browser_prompt(frames)`.
+
 ### `log`: the kernel's log
 
 `xeusr_log()` writes a message to the kernel's log, not to the notebook: its

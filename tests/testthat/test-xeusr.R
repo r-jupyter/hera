@@ -89,6 +89,7 @@ test_that("xeusr_capabilities() lists what hera knows and the kernel has", {
       "error_data",
       "log",
       "parent_header",
+      "browser_prompt",
       "display_id"
     )
   )
