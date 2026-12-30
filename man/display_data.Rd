@@ -2,10 +2,13 @@
 % Please edit documentation in R/display.R
 \name{display_data}
 \alias{display_data}
+\alias{update_display_data}
 \alias{clear_output}
 \title{Display data in the notebook}
 \usage{
-display_data(data = NULL, metadata = NULL)
+display_data(data = NULL, metadata = NULL, id = NULL)
+
+update_display_data(data = NULL, metadata = NULL, id)
 
 clear_output(wait = FALSE)
 }
@@ -14,6 +17,9 @@ clear_output(wait = FALSE)
 \code{list("text/plain" = "hello", "text/html" = "<b>hello</b>")}.}
 
 \item{metadata}{Metadata, named by MIME type.}
+
+\item{id}{A string that identifies the output, to update it later. \code{NULL},
+the default of \code{display_data()}, for an output that isn't updated.}
 
 \item{wait}{If \code{TRUE}, the output is cleared when new output is
 available, which avoids flickering.}
@@ -25,6 +31,9 @@ available, which avoids flickering.}
 \itemize{
 \item \code{display_data()} publishes representations in the cell's output, as a
 Jupyter \code{display_data} message.
+\item \code{update_display_data()} replaces the representations that
+\code{display_data()} published with the same \code{id} (see the section "Updating
+an output" in \code{\link[=display]{display()}}).
 \item \code{clear_output()} clears the cell's output. Outside a xeus-r kernel, it
 does nothing (see the section "Outside a kernel" in \code{\link[=display]{display()}}).
 }

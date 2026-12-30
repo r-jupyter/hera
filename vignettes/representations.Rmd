@@ -178,6 +178,14 @@ steps <- vapply(
 cat('<div style="display: flex; gap: 1em;">', steps, "</div>", sep = "")
 ```
 
+To change an output rather than the whole cell, or one that another cell
+showed, give it an `id`:
+
+```{r, eval = FALSE}
+display(peacock(), id = "bird")
+update_display(peacock(spread = 1), id = "bird")
+```
+
 Outside a notebook, `display()` prints the object and `clear_output()`
 does nothing, so the same code still runs in a console.
 

@@ -48,9 +48,10 @@ for example when a widget is first shown, and call it in the test.
 \code{local_mock_kernel()} returns the mock, an object with these methods:
 \itemize{
 \item \verb{$outputs()}: what R published in the cell's output, in order, each a
-list with a \code{type}: \code{"display_data"}, with \code{data} and \code{metadata}, or
-\code{"clear_output"}, with \code{wait}. Data and metadata are as a frontend
-receives them, parsed from JSON.
+list with a \code{type}: \code{"display_data"} or \code{"update_display_data"}, with
+\code{data}, \code{metadata}, and \code{id} if there is one, or \code{"clear_output"}, with
+\code{wait}. Data and metadata are as a frontend receives them, parsed from
+JSON. An update is recorded after what it updates, which stays as it was.
 \item \verb{$logs()}: what was written to the kernel's log with \code{\link[=xeusr_log]{xeusr_log()}}, in
 order, each a list with the \code{level} and the \code{message}. The mock writes
 messages of every level.

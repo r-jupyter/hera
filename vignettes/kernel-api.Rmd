@@ -71,6 +71,21 @@ an error, as there is nowhere to publish.
 See `vignette("representations")` for giving a class its own
 representations.
 
+### `display_id`: updating an output
+
+`display()` and `display_data()` take an `id`, a string. `update_display()` and
+`update_display_data()` replace what was shown with it, where it is in the
+notebook, from the same cell or another one:
+
+```{r, eval = FALSE}
+display("Working...", id = "status")
+update_display("Done.", id = "status")
+```
+
+Updating an `id` that nothing was shown with is an error. In a package, make
+ids that no other code uses, for example with the package's name in them.
+Outside a kernel, `update_display()` prints the object, as `display()` does.
+
 ### `clear_output`: clearing the cell's output
 
 `clear_output()` clears the cell's output, for example to redraw an

@@ -4,6 +4,10 @@
   `browser()`, with the calls that led there, and when it goes on. It needs
   xeus-r 1.1.0.
 
+* `display()` and `display_data()` have an `id` argument, and
+  `update_display()` and `update_display_data()` replace what was shown with
+  it, from any cell. They need xeus-r 1.1.0 (jupyter-xeus/xeus-r#384).
+
 # hera 1.0.0
 
 hera is now the package for extending the xeus-r kernel. It has its own
