@@ -241,6 +241,14 @@ The errors that terminate a cell.
 - [`on_browser_prompt()`](https://paon.science/hera/reference/on_browser_prompt.md)
   : Know when R stops at a browser prompt
 
+## Writing code
+
+The completions and the help that frontends show while writing code.
+
+- [`on_complete_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  [`on_inspect_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  : Answer requests about the code being written
+
 ## Logging
 
 - [`xeusr_log()`](https://paon.science/hera/reference/xeusr_log.md) :

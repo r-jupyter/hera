@@ -203,6 +203,18 @@ published.</td>
 update_display_data()</td>
 <td align="left">1.1.0</td>
 </tr>
+<tr class="odd">
+<td align="left">complete_request</td>
+<td align="left">Handlers that complete the code being written.</td>
+<td align="left">on_complete_request()</td>
+<td align="left">1.1.0</td>
+</tr>
+<tr class="even">
+<td align="left">inspect_request</td>
+<td align="left">Handlers that say what is at the cursor.</td>
+<td align="left">on_inspect_request()</td>
+<td align="left">1.1.0</td>
+</tr>
 </tbody>
 </table>
 <p>In a kernel, its <code>available</code> column says which the kernel
@@ -359,6 +371,28 @@ Handlers only observe, as those of <code><a href="../reference/on_uncaught_error
 <code>kernel$browser_prompt(frames)</code>.</p>
 </div>
 <div class="section level3">
+<h3 id="complete_request-and-inspect_request-code-being-written">
+<code>complete_request</code> and <code>inspect_request</code>: code
+being written<a class="anchor" aria-label="anchor" href="#complete_request-and-inspect_request-code-being-written"></a>
+</h3>
+<p><code><a href="../reference/on_complete_request.html">on_complete_request()</a></code> and
+<code><a href="../reference/on_complete_request.html">on_inspect_request()</a></code> answer the frontend while the user
+writes code, with the content of the replies of Jupyter’s protocol: how
+to complete the code, and what to show about what is at the cursor. The
+handler registered last is asked first, and <code>NULL</code> leaves the
+request to the others, then to the kernel, which gives R’s own
+completions.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/on_complete_request.html">on_inspect_request</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">code</span>, <span class="va">cursor_pos</span>, <span class="va">detail_level</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">code</span> <span class="op">==</span> <span class="st">"answer"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"text/plain"</span> <span class="op">=</span> <span class="st">"42"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<p>Outside a kernel, handlers are never called. The mock asks them with
+<code>kernel$complete(code)</code> and
+<code>kernel$inspect(code)</code>.</p>
+</div>
+<div class="section level3">
 <h3 id="log-the-kernels-log">
 <code>log</code>: the kernel’s log<a class="anchor" aria-label="anchor" href="#log-the-kernels-log"></a>
 </h3>
@@ -369,7 +403,7 @@ is written if its level is within the kernel’s,
 <code>options(xeusr.log_level = )</code>, the
 <code>XEUS_R_LOG_LEVEL</code> environment variable or
 <code>"warning"</code>; above it, the message isn’t built.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/xeusr_log.html">xeusr_log</a></span><span class="op">(</span><span class="st">"Can't reach {.url {url}}, retrying."</span>, level <span class="op">=</span> <span class="st">"warning"</span><span class="op">)</span></span></code></pre></div>
 <p>Outside a kernel, nothing is written. The mock keeps the messages of
 every level: <code>kernel$logs()</code>.</p>
@@ -384,12 +418,12 @@ comm’s handler, the <code>comm_msg</code> that called it. It is the
 parent of all that R publishes meanwhile, so a frontend can route that
 output: jupyter.widgets’ <code>Output()</code> gives the frontend its
 <code>msg_id</code> to capture it.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/parent_header.html">parent_header</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">msg_id</span></span></code></pre></div>
 <p>No cell sent the message that calls a comm’s handler, so what the
 handler prints, displays or raises doesn’t show in the notebook. Keep
 the header of a cell, and run the handler’s code with it:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/parent_header.html">parent_header</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">comm</span><span class="op">$</span><span class="fu">on_message</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">message</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/parent_header.html">with_parent_header</a></span><span class="op">(</span><span class="va">cell</span>, <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"In the output of the cell"</span><span class="op">)</span><span class="op">)</span></span>
@@ -404,7 +438,7 @@ request, and each message from the frontend is its own.</p>
 <p><code><a href="../reference/local_mock_kernel.html">local_mock_kernel()</a></code> provides every capability hera
 knows, for the rest of a test, or those you name: test how your code
 behaves in a kernel that lacks one.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/local_mock_kernel.html">local_mock_kernel</a></span><span class="op">(</span>capabilities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"display"</span>, <span class="st">"text_plain"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>

@@ -177,6 +177,13 @@ the kernel, the mock doesn't hide the restarts the test establishes.</p></li>
 handlers registered with <code><a href="on_browser_prompt.html">on_browser_prompt()</a></code> are called with <code>frames</code>, a
 list of lists with <code>call</code> and <code>env</code>, or with <code>NULL</code>: R goes on. An error in a
 handler is a warning, where the kernel logs it.</p></li>
+<li><p><code>$complete(code, cursor_pos = nchar(code))</code>: the frontend asks how to
+complete <code>code</code>, and the handlers registered with
+<code><a href="on_complete_request.html">on_complete_request()</a></code> are asked. Returns the answer of the first that
+has one, or <code>NULL</code>. An error in a handler is a warning, where the kernel
+logs it.</p></li>
+<li><p><code>$inspect(code, cursor_pos = nchar(code), detail_level = 0L)</code>: the same
+for what is at the cursor, with <code><a href="on_complete_request.html">on_inspect_request()</a></code>.</p></li>
 <li><p><code>$end_cell()</code>: the cell ends, and the options set with
 <code><a href="cell_options.html">cell_options()</a></code> are restored. It also happens when the mock goes away.</p></li>
 </ul></div>

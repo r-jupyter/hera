@@ -58,6 +58,8 @@ knitr::kable(caps[c("capability", "description", "functions", "xeusr")])
 | parent_header | The request being handled, the parent of what is published. | parent_header(), with_parent_header() | 1.0.0 |
 | browser_prompt | Handlers of the prompts of browser(). | on_browser_prompt() | 1.1.0 |
 | display_id | Outputs shown under an id, and updated later. | display(id =), update_display(), display_data(id =), update_display_data() | 1.1.0 |
+| complete_request | Handlers that complete the code being written. | on_complete_request() | 1.1.0 |
+| inspect_request | Handlers that say what is at the cursor. | on_inspect_request() | 1.1.0 |
 
 In a kernel, its `available` column says which the kernel provides;
 here, outside a kernel, none is. Code that adapts to the kernel tests
@@ -231,6 +233,29 @@ on_browser_prompt(function(frames) {
 
 Outside a kernel, handlers are never called. The mock calls them with
 `kernel$browser_prompt(frames)`.
+
+### `complete_request` and `inspect_request`: code being written
+
+[`on_complete_request()`](https://paon.science/hera/reference/on_complete_request.md)
+and
+[`on_inspect_request()`](https://paon.science/hera/reference/on_complete_request.md)
+answer the frontend while the user writes code, with the content of the
+replies of Jupyter’s protocol: how to complete the code, and what to
+show about what is at the cursor. The handler registered last is asked
+first, and `NULL` leaves the request to the others, then to the kernel,
+which gives R’s own completions.
+
+``` r
+
+on_inspect_request(function(code, cursor_pos, detail_level) {
+  if (code == "answer") {
+    list(data = list("text/plain" = "42"))
+  }
+})
+```
+
+Outside a kernel, handlers are never called. The mock asks them with
+`kernel$complete(code)` and `kernel$inspect(code)`.
 
 ### `log`: the kernel’s log
 

@@ -67,6 +67,8 @@ xeusr_capabilities()
 #> 10         parent_header
 #> 11        browser_prompt
 #> 12            display_id
+#> 13      complete_request
+#> 14       inspect_request
 #>                                                    description
 #> 1                   Publish display data in the cell's output.
 #> 2                                     Clear the cell's output.
@@ -80,6 +82,8 @@ xeusr_capabilities()
 #> 10 The request being handled, the parent of what is published.
 #> 11                       Handlers of the prompts of browser().
 #> 12               Outputs shown under an id, and updated later.
+#> 13              Handlers that complete the code being written.
+#> 14                    Handlers that say what is at the cursor.
 #>                                                                     functions
 #> 1                                                   display(), display_data()
 #> 2                                                              clear_output()
@@ -93,6 +97,8 @@ xeusr_capabilities()
 #> 10                                      parent_header(), with_parent_header()
 #> 11                                                        on_browser_prompt()
 #> 12 display(id =), update_display(), display_data(id =), update_display_data()
+#> 13                                                      on_complete_request()
+#> 14                                                       on_inspect_request()
 #>    xeusr available
 #> 1  1.0.0     FALSE
 #> 2  1.0.0     FALSE
@@ -106,6 +112,8 @@ xeusr_capabilities()
 #> 10 1.0.0     FALSE
 #> 11 1.1.0     FALSE
 #> 12 1.1.0     FALSE
+#> 13 1.1.0     FALSE
+#> 14 1.1.0     FALSE
 
 if (xeusr_has_capability("comm")) {
   comm_info()

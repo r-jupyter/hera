@@ -131,6 +131,16 @@ The mock, invisibly.
   with `NULL`: R goes on. An error in a handler is a warning, where the
   kernel logs it.
 
+- `$complete(code, cursor_pos = nchar(code))`: the frontend asks how to
+  complete `code`, and the handlers registered with
+  [`on_complete_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  are asked. Returns the answer of the first that has one, or `NULL`. An
+  error in a handler is a warning, where the kernel logs it.
+
+- `$inspect(code, cursor_pos = nchar(code), detail_level = 0L)`: the
+  same for what is at the cursor, with
+  [`on_inspect_request()`](https://paon.science/hera/reference/on_complete_request.md).
+
 - `$end_cell()`: the cell ends, and the options set with
   [`cell_options()`](https://paon.science/hera/reference/cell_options.md)
   are restored. It also happens when the mock goes away.

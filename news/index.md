@@ -7,6 +7,13 @@
   [`browser()`](https://rdrr.io/r/base/browser.html), with the calls
   that led there, and when it goes on. It needs xeus-r 1.1.0.
 
+- [`on_complete_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  and
+  [`on_inspect_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  let a package answer the frontend while the user writes code: how to
+  complete it, and what is at the cursor. They need xeus-r 1.1.0
+  (r-jupyter/roadmap#30).
+
 - [`display()`](https://paon.science/hera/reference/display.md) and
   [`display_data()`](https://paon.science/hera/reference/display_data.md)
   have an `id` argument, and
@@ -20,6 +27,10 @@
   records updates and the ids of outputs, and its `$browser_prompt()`
   calls the handlers of
   [`on_browser_prompt()`](https://paon.science/hera/reference/on_browser_prompt.md).
+  Its `$complete()` and `$inspect()` ask those of
+  [`on_complete_request()`](https://paon.science/hera/reference/on_complete_request.md)
+  and
+  [`on_inspect_request()`](https://paon.science/hera/reference/on_complete_request.md).
 
 - [`vignette("frontends")`](https://paon.science/hera/articles/frontends.md)
   says how frontends announce what they support: each JupyterLab
