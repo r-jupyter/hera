@@ -4,12 +4,18 @@
   `browser()`, with the calls that led there, and when it goes on. It needs
   xeus-r 1.1.0.
 
+* `on_complete_request()` and `on_inspect_request()` let a package answer the
+  frontend while the user writes code: how to complete it, and what is at the
+  cursor. They need xeus-r 1.1.0 (r-jupyter/roadmap#30).
+
 * `display()` and `display_data()` have an `id` argument, and
   `update_display()` and `update_display_data()` replace what was shown with
   it, from any cell. They need xeus-r 1.1.0 (jupyter-xeus/xeus-r#384).
 
 * `local_mock_kernel()` records updates and the ids of outputs, and its
-  `$browser_prompt()` calls the handlers of `on_browser_prompt()`.
+  `$browser_prompt()` calls the handlers of `on_browser_prompt()`. Its
+  `$complete()` and `$inspect()` ask those of `on_complete_request()` and
+  `on_inspect_request()`.
 
 * `vignette("frontends")` says how frontends announce what they support: each
   JupyterLab extension now does it for itself, without

@@ -72,6 +72,13 @@
 #'   handlers registered with [on_browser_prompt()] are called with `frames`, a
 #'   list of lists with `call` and `env`, or with `NULL`: R goes on. An error in a
 #'   handler is a warning, where the kernel logs it.
+#' * `$complete(code, cursor_pos = nchar(code))`: the frontend asks how to
+#'   complete `code`, and the handlers registered with
+#'   [on_complete_request()] are asked. Returns the answer of the first that
+#'   has one, or `NULL`. An error in a handler is a warning, where the kernel
+#'   logs it.
+#' * `$inspect(code, cursor_pos = nchar(code), detail_level = 0L)`: the same
+#'   for what is at the cursor, with [on_inspect_request()].
 #' * `$end_cell()`: the cell ends, and the options set with
 #'   [cell_options()] are restored. It also happens when the mock goes away.
 #'
@@ -223,6 +230,16 @@ mock_kernel_api <- function(kernel, capabilities, xeusr) {
       kernel$on_browser_prompt(handler)
     }
   }
+  if ("complete_request" %in% capabilities) {
+    api$on_complete_request <- function(handler) {
+      kernel$on_complete_request(handler)
+    }
+  }
+  if ("inspect_request" %in% capabilities) {
+    api$on_inspect_request <- function(handler) {
+      kernel$on_inspect_request(handler)
+    }
+  }
   api
 }
 
@@ -302,6 +319,44 @@ mock_kernel_new <- function() {
   }
   kernel$browser_prompt <- function(frames = list()) {
     mock_call_handlers(browser_handlers, list(frames), "A browser prompt")
+  }
+
+  # Handlers of the requests about code: the last registered is asked first.
+  complete_handlers <- list()
+  kernel$on_complete_request <- function(handler) {
+    key <- next_id("c0de")
+    complete_handlers[[key]] <<- handler
+    invisible(function() {
+      complete_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$complete <- function(code, cursor_pos = nchar(code)) {
+    mock_ask_handlers(
+      complete_handlers,
+      list(code, as.integer(cursor_pos)),
+      "A complete_request"
+    )
+  }
+  inspect_handlers <- list()
+  kernel$on_inspect_request <- function(handler) {
+    key <- next_id("1n5p")
+    inspect_handlers[[key]] <<- handler
+    invisible(function() {
+      inspect_handlers[[key]] <<- NULL
+      invisible(NULL)
+    })
+  }
+  kernel$inspect <- function(
+    code,
+    cursor_pos = nchar(code),
+    detail_level = 0L
+  ) {
+    mock_ask_handlers(
+      inspect_handlers,
+      list(code, as.integer(cursor_pos), as.integer(detail_level)),
+      "An inspect_request"
+    )
   }
 
   kernel$frontend_disconnect <- function(connection) {
@@ -657,4 +712,21 @@ mock_call_handlers <- function(handlers, args, what) {
     cli::cli_warn("{failure}")
   }
   invisible(NULL)
+}
+
+# Asks the handlers of a request, the last registered first, until one
+# answers.
+mock_ask_handlers <- function(handlers, args, what) {
+  for (handler in rev(handlers)) {
+    answer <- NULL
+    mock_call_handlers(
+      list(function() answer <<- do.call(handler, args)),
+      list(),
+      what
+    )
+    if (!is.null(answer)) {
+      return(answer)
+    }
+  }
+  NULL
 }

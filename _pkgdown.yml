@@ -48,6 +48,10 @@ reference:
   - title: Debugging
     contents:
       - on_browser_prompt
+  - title: Writing code
+    desc: The completions and the help that frontends show while writing code.
+    contents:
+      - on_complete_request
   - title: Logging
     contents:
       - xeusr_log
