@@ -95,6 +95,13 @@ the kernel, the mock doesn't hide the restarts the test establishes.
 handlers registered with \code{\link[=on_browser_prompt]{on_browser_prompt()}} are called with \code{frames}, a
 list of lists with \code{call} and \code{env}, or with \code{NULL}: R goes on. An error in a
 handler is a warning, where the kernel logs it.
+\item \verb{$complete(code, cursor_pos = nchar(code))}: the frontend asks how to
+complete \code{code}, and the handlers registered with
+\code{\link[=on_complete_request]{on_complete_request()}} are asked. Returns the answer of the first that
+has one, or \code{NULL}. An error in a handler is a warning, where the kernel
+logs it.
+\item \verb{$inspect(code, cursor_pos = nchar(code), detail_level = 0L)}: the same
+for what is at the cursor, with \code{\link[=on_inspect_request]{on_inspect_request()}}.
 \item \verb{$end_cell()}: the cell ends, and the options set with
 \code{\link[=cell_options]{cell_options()}} are restored. It also happens when the mock goes away.
 }

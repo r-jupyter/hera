@@ -90,7 +90,9 @@ test_that("xeusr_capabilities() lists what hera knows and the kernel has", {
       "log",
       "parent_header",
       "browser_prompt",
-      "display_id"
+      "display_id",
+      "complete_request",
+      "inspect_request"
     )
   )
   expect_false(any(caps$available))

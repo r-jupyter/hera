@@ -122,7 +122,9 @@ xeusr_capability_table <- data.frame(
     "log",
     "parent_header",
     "browser_prompt",
-    "display_id"
+    "display_id",
+    "complete_request",
+    "inspect_request"
   ),
   description = c(
     "Publish display data in the cell's output.",
@@ -136,7 +138,9 @@ xeusr_capability_table <- data.frame(
     "The kernel's log, for messages that are not the notebook's.",
     "The request being handled, the parent of what is published.",
     "Handlers of the prompts of browser().",
-    "Outputs shown under an id, and updated later."
+    "Outputs shown under an id, and updated later.",
+    "Handlers that complete the code being written.",
+    "Handlers that say what is at the cursor."
   ),
   functions = c(
     "display(), display_data()",
@@ -150,9 +154,11 @@ xeusr_capability_table <- data.frame(
     "xeusr_log()",
     "parent_header(), with_parent_header()",
     "on_browser_prompt()",
-    "display(id =), update_display(), display_data(id =), update_display_data()"
+    "display(id =), update_display(), display_data(id =), update_display_data()",
+    "on_complete_request()",
+    "on_inspect_request()"
   ),
-  xeusr = c(rep("1.0.0", 10), rep("1.1.0", 2))
+  xeusr = c(rep("1.0.0", 10), rep("1.1.0", 4))
 )
 
 # The first xeus-r release with the kernel API.
