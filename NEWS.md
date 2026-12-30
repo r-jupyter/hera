@@ -1,4 +1,4 @@
-# hera (development version)
+# hera 1.1.0
 
 * `on_browser_prompt()` calls a function each time R stops at the prompt of
   `browser()`, with the calls that led there, and when it goes on. It needs
@@ -7,6 +7,13 @@
 * `display()` and `display_data()` have an `id` argument, and
   `update_display()` and `update_display_data()` replace what was shown with
   it, from any cell. They need xeus-r 1.1.0 (jupyter-xeus/xeus-r#384).
+
+* `local_mock_kernel()` records updates and the ids of outputs, and its
+  `$browser_prompt()` calls the handlers of `on_browser_prompt()`.
+
+* `vignette("frontends")` says how frontends announce what they support: each
+  JupyterLab extension now does it for itself, without
+  jupyterlab-frontend-capabilities, which is archived (#49).
 
 # hera 1.0.0
 
