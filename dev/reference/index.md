@@ -14,9 +14,11 @@ walks through an example.
 
 The cell’s output.
 
-- [`display()`](https://paon.science/hera/dev/reference/display.md) :
-  Display an R object in the notebook
+- [`display()`](https://paon.science/hera/dev/reference/display.md)
+  [`update_display()`](https://paon.science/hera/dev/reference/display.md)
+  : Display an R object in the notebook
 - [`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
+  [`update_display_data()`](https://paon.science/hera/dev/reference/display_data.md)
   [`clear_output()`](https://paon.science/hera/dev/reference/display_data.md)
   : Display data in the notebook
 

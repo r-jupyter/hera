@@ -3,6 +3,11 @@
 - `display_data()` publishes representations in the cell's output, as a
   Jupyter `display_data` message.
 
+- `update_display_data()` replaces the representations that
+  `display_data()` published with the same `id` (see the section
+  "Updating an output" in
+  [`display()`](https://paon.science/hera/dev/reference/display.md)).
+
 - `clear_output()` clears the cell's output. Outside a xeus-r kernel, it
   does nothing (see the section "Outside a kernel" in
   [`display()`](https://paon.science/hera/dev/reference/display.md)).
@@ -10,7 +15,9 @@
 ## Usage
 
 ``` r
-display_data(data = NULL, metadata = NULL)
+display_data(data = NULL, metadata = NULL, id = NULL)
+
+update_display_data(data = NULL, metadata = NULL, id)
 
 clear_output(wait = FALSE)
 ```
@@ -25,6 +32,11 @@ clear_output(wait = FALSE)
 - metadata:
 
   Metadata, named by MIME type.
+
+- id:
+
+  A string that identifies the output, to update it later. `NULL`, the
+  default of `display_data()`, for an output that isn't updated.
 
 - wait:
 

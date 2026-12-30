@@ -7,6 +7,15 @@
   [`browser()`](https://rdrr.io/r/base/browser.html), with the calls
   that led there, and when it goes on. It needs xeus-r 1.1.0.
 
+- [`display()`](https://paon.science/hera/dev/reference/display.md) and
+  [`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
+  have an `id` argument, and
+  [`update_display()`](https://paon.science/hera/dev/reference/display.md)
+  and
+  [`update_display_data()`](https://paon.science/hera/dev/reference/display_data.md)
+  replace what was shown with it, from any cell. They need xeus-r 1.1.0
+  (jupyter-xeus/xeus-r#384).
+
 ## hera 1.0.0
 
 hera is now the package for extending the xeus-r kernel. It has its own

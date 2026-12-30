@@ -130,9 +130,10 @@ capabilities simulate an older or partial kernel.</p></dd>
 
 
 <p><code>local_mock_kernel()</code> returns the mock, an object with these methods:</p><ul><li><p><code>$outputs()</code>: what R published in the cell's output, in order, each a
-list with a <code>type</code>: <code>"display_data"</code>, with <code>data</code> and <code>metadata</code>, or
-<code>"clear_output"</code>, with <code>wait</code>. Data and metadata are as a frontend
-receives them, parsed from JSON.</p></li>
+list with a <code>type</code>: <code>"display_data"</code> or <code>"update_display_data"</code>, with
+<code>data</code>, <code>metadata</code>, and <code>id</code> if there is one, or <code>"clear_output"</code>, with
+<code>wait</code>. Data and metadata are as a frontend receives them, parsed from
+JSON. An update is recorded after what it updates, which stays as it was.</p></li>
 <li><p><code>$logs()</code>: what was written to the kernel's log with <code><a href="xeusr_log.html">xeusr_log()</a></code>, in
 order, each a list with the <code>level</code> and the <code>message</code>. The mock writes
 messages of every level.</p></li>

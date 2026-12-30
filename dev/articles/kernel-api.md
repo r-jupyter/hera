@@ -57,6 +57,7 @@ knitr::kable(caps[c("capability", "description", "functions", "xeusr")])
 | log | The kernel’s log, for messages that are not the notebook’s. | xeusr_log() | 1.0.0 |
 | parent_header | The request being handled, the parent of what is published. | parent_header(), with_parent_header() | 1.0.0 |
 | browser_prompt | Handlers of the prompts of browser(). | on_browser_prompt() | 1.1.0 |
+| display_id | Outputs shown under an id, and updated later. | display(id =), update_display(), display_data(id =), update_display_data() | 1.1.0 |
 
 In a kernel, its `available` column says which the kernel provides;
 here, outside a kernel, none is. Code that adapts to the kernel tests
@@ -88,6 +89,30 @@ is an error, as there is nowhere to publish.
 See
 [`vignette("representations")`](https://paon.science/hera/dev/articles/representations.md)
 for giving a class its own representations.
+
+### `display_id`: updating an output
+
+[`display()`](https://paon.science/hera/dev/reference/display.md) and
+[`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
+take an `id`, a string.
+[`update_display()`](https://paon.science/hera/dev/reference/display.md)
+and
+[`update_display_data()`](https://paon.science/hera/dev/reference/display_data.md)
+replace what was shown with it, where it is in the notebook, from the
+same cell or another one:
+
+``` r
+
+display("Working...", id = "status")
+update_display("Done.", id = "status")
+```
+
+Updating an `id` that nothing was shown with is an error. In a package,
+make ids that no other code uses, for example with the package’s name in
+them. Outside a kernel,
+[`update_display()`](https://paon.science/hera/dev/reference/display.md)
+prints the object, as
+[`display()`](https://paon.science/hera/dev/reference/display.md) does.
 
 ### `clear_output`: clearing the cell’s output
 

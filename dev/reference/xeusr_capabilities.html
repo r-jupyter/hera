@@ -129,6 +129,7 @@ outside a kernel.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9                    log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10         parent_header</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11        browser_prompt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12            display_id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                    description</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                   Publish display data in the cell's output.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                     Clear the cell's output.</span>
@@ -141,18 +142,33 @@ outside a kernel.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9  The kernel's log, for messages that are not the notebook's.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 The request being handled, the parent of what is published.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11                       Handlers of the prompts of browser().</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                functions xeusr available</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1              display(), display_data() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                         clear_output() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          mime_bundle() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                  comm_*(), CommManager 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                         cell_options() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                           frontend_*() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                    on_uncaught_error() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                           error_data() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                            xeusr_log() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 parent_header(), with_parent_header() 1.0.0     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                   on_browser_prompt() 1.1.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12               Outputs shown under an id, and updated later.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                     functions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                   display(), display_data()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              clear_output()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                               mime_bundle()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       comm_*(), CommManager</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                              cell_options()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                frontend_*()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                         on_uncaught_error()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                error_data()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                 xeusr_log()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                      parent_header(), with_parent_header()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                        on_browser_prompt()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 display(id =), update_display(), display_data(id =), update_display_data()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    xeusr available</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.0.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 1.1.0     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 1.1.0     FALSE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu">xeusr_has_capability</span><span class="op">(</span><span class="st">"comm"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="comms.html">comm_info</a></span><span class="op">(</span><span class="op">)</span></span></span>

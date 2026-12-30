@@ -66,6 +66,7 @@ xeusr_capabilities()
 #> 9                    log
 #> 10         parent_header
 #> 11        browser_prompt
+#> 12            display_id
 #>                                                    description
 #> 1                   Publish display data in the cell's output.
 #> 2                                     Clear the cell's output.
@@ -78,18 +79,33 @@ xeusr_capabilities()
 #> 9  The kernel's log, for messages that are not the notebook's.
 #> 10 The request being handled, the parent of what is published.
 #> 11                       Handlers of the prompts of browser().
-#>                                functions xeusr available
-#> 1              display(), display_data() 1.0.0     FALSE
-#> 2                         clear_output() 1.0.0     FALSE
-#> 3                          mime_bundle() 1.0.0     FALSE
-#> 4                  comm_*(), CommManager 1.0.0     FALSE
-#> 5                         cell_options() 1.0.0     FALSE
-#> 6                           frontend_*() 1.0.0     FALSE
-#> 7                    on_uncaught_error() 1.0.0     FALSE
-#> 8                           error_data() 1.0.0     FALSE
-#> 9                            xeusr_log() 1.0.0     FALSE
-#> 10 parent_header(), with_parent_header() 1.0.0     FALSE
-#> 11                   on_browser_prompt() 1.1.0     FALSE
+#> 12               Outputs shown under an id, and updated later.
+#>                                                                     functions
+#> 1                                                   display(), display_data()
+#> 2                                                              clear_output()
+#> 3                                                               mime_bundle()
+#> 4                                                       comm_*(), CommManager
+#> 5                                                              cell_options()
+#> 6                                                                frontend_*()
+#> 7                                                         on_uncaught_error()
+#> 8                                                                error_data()
+#> 9                                                                 xeusr_log()
+#> 10                                      parent_header(), with_parent_header()
+#> 11                                                        on_browser_prompt()
+#> 12 display(id =), update_display(), display_data(id =), update_display_data()
+#>    xeusr available
+#> 1  1.0.0     FALSE
+#> 2  1.0.0     FALSE
+#> 3  1.0.0     FALSE
+#> 4  1.0.0     FALSE
+#> 5  1.0.0     FALSE
+#> 6  1.0.0     FALSE
+#> 7  1.0.0     FALSE
+#> 8  1.0.0     FALSE
+#> 9  1.0.0     FALSE
+#> 10 1.0.0     FALSE
+#> 11 1.1.0     FALSE
+#> 12 1.1.0     FALSE
 
 if (xeusr_has_capability("comm")) {
   comm_info()

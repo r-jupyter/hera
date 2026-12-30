@@ -21,7 +21,9 @@ hera moved here from xeus-r, where it was the kernel’s own R code
   [`display_data()`](https://paon.science/hera/dev/reference/display_data.md)
   and
   [`clear_output()`](https://paon.science/hera/dev/reference/display_data.md):
-  the cell’s output.
+  the cell’s output, which
+  [`update_display()`](https://paon.science/hera/dev/reference/display.md)
+  updates.
 - [`comm_register_target()`](https://paon.science/hera/dev/reference/comms.md),
   [`comm_new()`](https://paon.science/hera/dev/reference/comms.md) and
   the other `comm_` functions: comms with the frontend, for example for
@@ -167,3 +169,4 @@ if (xeusr_has_capability("comm")) {
 | `error_data` | [`error_data()`](https://paon.science/hera/dev/reference/error_data.md) | 1.0.0 |
 | `log` | [`xeusr_log()`](https://paon.science/hera/dev/reference/xeusr_log.md) | 1.0.0 |
 | `parent_header` | [`parent_header()`](https://paon.science/hera/dev/reference/parent_header.md), [`with_parent_header()`](https://paon.science/hera/dev/reference/parent_header.md) | 1.0.0 |
+| `display_id` | `display(id =)`, [`update_display()`](https://paon.science/hera/dev/reference/display.md), `display_data(id =)`, [`update_display_data()`](https://paon.science/hera/dev/reference/display_data.md) | 1.1.0 |

@@ -58,9 +58,11 @@ The mock, invisibly.
 `local_mock_kernel()` returns the mock, an object with these methods:
 
 - `$outputs()`: what R published in the cell's output, in order, each a
-  list with a `type`: `"display_data"`, with `data` and `metadata`, or
-  `"clear_output"`, with `wait`. Data and metadata are as a frontend
-  receives them, parsed from JSON.
+  list with a `type`: `"display_data"` or `"update_display_data"`, with
+  `data`, `metadata`, and `id` if there is one, or `"clear_output"`,
+  with `wait`. Data and metadata are as a frontend receives them, parsed
+  from JSON. An update is recorded after what it updates, which stays as
+  it was.
 
 - `$logs()`: what was written to the kernel's log with
   [`xeusr_log()`](https://paon.science/hera/dev/reference/xeusr_log.md),
